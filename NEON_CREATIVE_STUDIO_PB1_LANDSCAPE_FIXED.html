@@ -367,6 +367,70 @@ input,textarea,select{max-width:100%;min-width:0}
  #intro .intro-left p,#intro .intro-right p{font-size:clamp(8px,.78vw,10px);line-height:1.4}
  #intro .intro-right h2{font-size:clamp(15px,1.8vw,22px);margin:6px 0}
 }
+
+/* ===== EDGE-TO-EDGE INTRO FIX: USE THE FULL ROTATED LANDSCAPE STAGE ===== */
+#intro{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;
+ display:block!important;overflow:hidden!important;
+}
+#intro>.intro-glass{
+ position:absolute!important;inset:4px!important;
+ width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;
+ max-width:none!important;max-height:none!important;margin:0!important;
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+ padding:clamp(6px,.65vw,10px)!important;border-radius:20px!important;overflow:hidden!important;
+}
+#intro>.intro-glass>.intro-nav{
+ flex:0 0 auto!important;width:100%!important;min-width:0!important;
+ min-height:30px!important;padding:0 clamp(5px,.6vw,10px)!important;
+}
+#intro>.intro-glass>.intro-body{
+ display:grid!important;flex:1 1 0!important;
+ width:100%!important;height:auto!important;min-width:0!important;min-height:0!important;
+ grid-template-columns:minmax(0,.62fr) minmax(0,.88fr) minmax(0,1.70fr)!important;
+ gap:clamp(5px,.65vw,10px)!important;
+ padding:clamp(5px,.65vw,10px)!important;margin:0!important;
+ align-items:stretch!important;overflow:hidden!important;
+}
+#intro .intro-left,#intro .intro-middle,#intro .intro-right{
+ width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;
+ max-width:none!important;max-height:none!important;align-self:stretch!important;
+ box-sizing:border-box!important;overflow:auto!important;
+}
+#intro .intro-left{padding:clamp(7px,.9vw,14px)!important}
+#intro .intro-middle{padding:clamp(5px,.65vw,10px)!important}
+#intro .intro-right{padding:clamp(7px,.9vw,14px)!important}
+#intro .intro-table-glass{
+ flex:1 1 0!important;width:100%!important;height:auto!important;min-height:0!important;
+ max-height:none!important;overflow:hidden!important;
+}
+#intro .periodic-static-image{width:100%!important;height:100%!important;object-fit:contain!important}
+#intro .intro-left p,#intro .intro-right p{max-width:100%!important;overflow-wrap:anywhere!important}
+#intro .intro-menu{flex-wrap:nowrap!important;min-width:0!important}
+#intro .intro-menu button{white-space:nowrap!important;padding:clamp(4px,.45vw,7px) clamp(5px,.55vw,9px)!important}
+@media(max-width:760px){
+ #intro>.intro-glass{inset:3px!important;padding:5px!important;border-radius:14px!important}
+ #intro>.intro-glass>.intro-nav{min-height:26px!important}
+ #intro>.intro-glass>.intro-body{
+  grid-template-columns:minmax(0,.58fr) minmax(0,.82fr) minmax(0,1.60fr)!important;
+  gap:4px!important;padding:4px!important
+ }
+ #intro .intro-left,#intro .intro-middle,#intro .intro-right{padding:5px!important;border-radius:11px!important}
+ #intro .intro-left h1{font-size:clamp(17px,3vw,34px)!important;letter-spacing:-.8px!important}
+ #intro .intro-left p,#intro .intro-right p{font-size:clamp(7px,.78vw,10px)!important;line-height:1.38!important}
+ #intro .intro-right h2{font-size:clamp(13px,1.7vw,21px)!important}
+ #intro .intro-menu{gap:1px!important}
+ #intro .intro-menu button{font-size:clamp(6px,.65vw,8px)!important;padding:3px 4px!important}
+}
+@media(max-height:520px){
+ #intro>.intro-glass{inset:3px!important;padding:4px!important}
+ #intro>.intro-glass>.intro-nav{min-height:24px!important}
+ #intro>.intro-glass>.intro-body{padding:3px!important;gap:4px!important}
+ #intro .intro-left h1{font-size:clamp(17px,2.8vw,32px)!important;margin:5px 0!important}
+ #intro .intro-left p,#intro .intro-right p{font-size:clamp(7px,.72vw,9px)!important;line-height:1.32!important}
+}
+
 </style>
 </head>
 <body>
