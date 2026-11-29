@@ -1,0 +1,754 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#09091b">
+<title>NEON CREATIVE STUDIO</title>
+<style>
+:root{
+ --bg:#09091b;--glass:rgba(22,24,48,.76);--glass2:rgba(255,255,255,.045);
+ --line:rgba(192,196,255,.15);--text:#f5f4ff;--muted:#a2a4c3;
+ --a:#6deaff;--b:#a58bff;--c:#f39bdd;--green:#83f3c4;
+ --scale:1;--side:230px;--right:270px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--text);
+ font-family:Inter,"Segoe UI",Arial,sans-serif}
+body{overflow:hidden}
+button,input,textarea,select{font:inherit}
+button{color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+ outline:2px solid var(--a);outline-offset:3px
+}
+button:disabled{opacity:.4;cursor:not-allowed}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+#app{position:relative;z-index:1;width:100%;height:100%;overflow:hidden}
+.hidden{display:none!important}
+button,.glass{transition:background .2s,border-color .2s,transform .2s,box-shadow .2s}
+button:active{transform:scale(.97)}
+/* INTRO */
+#intro{
+ position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;
+ background:
+ radial-gradient(ellipse at 18% 12%,#3b327c 0,transparent 38%),
+ radial-gradient(ellipse at 90% 88%,#143b59 0,transparent 42%),
+ #09091d;
+}
+.orb{position:absolute;border-radius:50%;filter:blur(1px);pointer-events:none}
+.orb.one{width:390px;height:390px;left:-110px;top:-140px;
+ background:radial-gradient(circle at 35% 30%,#fff8c4,#ffbd69 24%,#c75d92 52%,transparent 72%);
+ opacity:.8;animation:float 12s ease-in-out infinite alternate}
+.orb.two{width:440px;height:440px;right:-140px;bottom:-180px;
+ background:radial-gradient(circle at 40% 35%,#b5ffff,#40b9d7 28%,#4b4cb3 55%,transparent 72%);
+ opacity:.7;animation:float 15s ease-in-out infinite alternate-reverse}
+.orb.three{width:170px;height:170px;right:18%;top:10%;
+ background:radial-gradient(circle at 35% 30%,#fff,#f9a9e5 30%,#8154dc 70%,transparent);
+ opacity:.65;animation:float 9s ease-in-out infinite alternate}
+.curve{position:absolute;width:85vw;height:65vw;border:1px solid #ffad8b55;border-radius:50%;
+ transform:rotate(-27deg);pointer-events:none}
+.curve.two{width:75vw;height:55vw;transform:rotate(35deg);border-color:#79eaff33}
+.intro-glass{
+ width:min(1160px,90vw);min-height:min(650px,82vh);position:relative;
+ border:1px solid #ffffff35;border-radius:30px;
+ background:linear-gradient(130deg,#ffffff17,#ffffff05 55%,#a7aaff0d);
+ backdrop-filter:blur(28px) saturate(160%);
+ -webkit-backdrop-filter:blur(28px) saturate(160%);
+ box-shadow:inset 0 1px #ffffff35,0 30px 100px #0008;
+ padding:24px 34px;display:flex;flex-direction:column;
+}
+.intro-nav{display:flex;justify-content:space-between;align-items:center;gap:15px}
+.intro-logo{font-size:15px;font-weight:900;letter-spacing:2px}
+.intro-logo span{color:var(--a)}
+.intro-menu{display:flex;gap:8px;flex-wrap:wrap}
+.intro-menu button{border:0;background:transparent;padding:10px 13px;
+ font-size:10px;letter-spacing:1px;color:#e1e0f8;border-radius:9px}
+.intro-menu button:hover{background:#ffffff17}
+.intro-body{flex:1;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:35px;padding:45px 3%}
+.intro-left{min-width:0}
+.intro-kicker{color:var(--a);font-size:11px;letter-spacing:4px}
+.intro-left h1{font-size:clamp(44px,6vw,82px);line-height:.98;margin:20px 0;
+ letter-spacing:-4px;text-shadow:0 0 40px #9d8cff66}
+.intro-left h1 span{color:transparent;background:linear-gradient(90deg,var(--a),#c8b5ff,var(--c));
+ background-clip:text;-webkit-background-clip:text}
+.intro-left p{font-size:14px;line-height:1.9;color:#c5c6e2;max-width:440px}
+.intro-right{padding:28px 10px 28px 28px;border-left:1px solid #ffffff2c}
+.intro-right .eyebrow{font-size:11px;letter-spacing:3px;color:var(--c)}
+.intro-right h2{font-size:clamp(25px,3.4vw,43px);margin:14px 0}
+.intro-right p{font-size:13px;color:#c4c5df;line-height:1.9}
+.intro-right .intro-quote{font-size:11px;color:#aeb2d2;margin-top:24px}
+.explore{margin-top:24px;padding:13px 22px;border:1px solid #ffffff66;border-radius:12px;
+ background:linear-gradient(100deg,#ffffff25,#ffffff09);font-size:11px;letter-spacing:2px}
+.explore:hover{box-shadow:0 0 30px #9e8aff55;background:#ffffff25}
+.intro-footer{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#a6a8c8}
+.intro-dots{display:flex;gap:7px}.intro-dots i{width:7px;height:7px;border-radius:50%;background:#ffffff45}
+.intro-dots i:first-child{background:var(--a);box-shadow:0 0 12px var(--a)}
+/* MAIN DASHBOARD */
+#studio{height:100%;display:grid;grid-template-rows:64px minmax(0,1fr);background:
+ radial-gradient(ellipse at 45% -25%,#34316b66,transparent 55%),#09091b}
+.topbar{display:flex;align-items:center;gap:15px;padding:0 18px;border-bottom:1px solid var(--line);
+ background:#0b0c20d9;backdrop-filter:blur(24px);min-width:0}
+.brand{display:flex;align-items:center;gap:10px;min-width:205px;font-weight:900;letter-spacing:1.4px;font-size:13px}
+.brand-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+ color:#101326;background:linear-gradient(135deg,var(--a),var(--b),var(--c));
+ box-shadow:0 0 24px #8d8aff66;font-size:19px}
+.brand small{display:block;color:var(--muted);font-size:8px;letter-spacing:3px;margin-top:3px}
+.top-description{font-size:11px;color:#b9bbd9;flex:1;min-width:0}
+.top-controls{display:flex;align-items:center;gap:6px}
+.status{font-size:9px;color:var(--green);border:1px solid #83f3c433;padding:7px 9px;border-radius:20px}
+.btn{border:1px solid var(--line);background:#ffffff09;border-radius:9px;padding:9px 11px;font-size:11px}
+.btn:hover{border-color:#a9a1ff88;background:#9990ff17}
+.btn.primary{border:0;color:#11152b;font-weight:800;background:linear-gradient(100deg,var(--a),#c4a8ff,var(--c))}
+.layout{min-height:0;display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--right);
+ gap:10px;padding:10px}
+.panel{min-height:0;border:1px solid var(--line);border-radius:15px;
+ background:var(--glass);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+ box-shadow:0 15px 45px #0003}
+.sidebar{display:flex;flex-direction:column;padding:12px 9px;overflow:auto}
+.side-head{padding:10px;font-size:9px;color:#777fa9;letter-spacing:2px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+ background:transparent;border:1px solid transparent;border-radius:10px;
+ padding:10px 11px;margin:2px 0;color:#bcbfdb;font-size:11px}
+.nav .ico{width:19px;text-align:center;font-size:15px}
+.nav:hover{background:#ffffff0b;color:white}
+.nav.active{background:linear-gradient(100deg,#8c83ff30,#66e8ff0b);
+ border-color:#aaa1ff35;color:white}
+.nav.active .ico{color:var(--a)}
+.sidebar-bottom{margin-top:auto;padding:10px}
+.workspace-info{border:1px solid #aaa1ff2d;border-radius:11px;padding:12px;
+ background:linear-gradient(140deg,#9d8aff18,#69eaff08)}
+.workspace-info strong{font-size:11px}
+.workspace-info p{font-size:9px;line-height:1.6;color:var(--muted)}
+.center{overflow:auto;padding:17px;scrollbar-width:thin;scrollbar-color:#7772b3 transparent}
+.rightbar{overflow:auto;padding:14px;scrollbar-width:thin;scrollbar-color:#7772b3 transparent}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:15px}
+.kicker{font-size:9px;letter-spacing:2px;color:var(--a);margin-bottom:8px}
+h1{font-size:21px;letter-spacing:-.5px;margin:0 0 6px}
+.subtitle{font-size:10px;color:var(--muted);line-height:1.6}
+.tag{border:1px solid var(--line);border-radius:20px;padding:6px 9px;color:#c5c6e5;font-size:9px;white-space:nowrap}
+.card{background:var(--glass2);border:1px solid var(--line);border-radius:13px;padding:13px}
+.card h3{font-size:12px;margin:0 0 11px}
+.section{margin-top:12px}
+.muted{font-size:10px;color:var(--muted);line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.tool{min-width:0;padding:13px;border:1px solid var(--line);border-radius:12px;
+ background:#ffffff07;cursor:pointer;text-align:left;position:relative;overflow:hidden}
+.tool:before{content:"";position:absolute;inset:-70% -20%;background:linear-gradient(110deg,transparent,#ffffff0d,transparent);
+ transform:translateX(-70%);transition:.5s}
+.tool:hover:before{transform:translateX(70%)}
+.tool:hover{transform:translateY(-2px);border-color:#a79dff77;box-shadow:0 10px 25px #7c71ff19}
+.tool .symbol{font-size:23px;margin-bottom:10px}
+.tool strong{display:block;font-size:11px;margin-bottom:6px}
+.tool p{font-size:9px;color:var(--muted);line-height:1.5;margin:0}
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.field label{font-size:10px;color:#c5c8e7}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:9px;
+ background:#0c1027;color:var(--text);padding:10px;font-size:11px;min-width:0}
+textarea{resize:vertical;min-height:90px;line-height:1.6}
+select option{background:#11152d}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.preview{min-height:210px;border:1px solid #a49dff2b;border-radius:13px;
+ display:grid;place-items:center;text-align:center;overflow:hidden;
+ background:radial-gradient(circle at 50% 45%,#6962b53b,transparent 48%),linear-gradient(140deg,#141b3c,#0b1024)}
+.preview-icon{font-size:62px;filter:drop-shadow(0 0 22px #a49aff)}
+.result{font-size:10px;line-height:1.8;color:#d9dcf4;white-space:pre-wrap;overflow-wrap:anywhere}
+.right-title{font-size:12px;margin:3px 0 13px}
+.prop{padding:12px 0;border-top:1px solid var(--line)}
+.prop-title{font-size:9px;letter-spacing:1px;margin-bottom:10px;color:#c6c8e5}
+.prop small{font-size:9px;color:var(--muted);line-height:1.6}
+.switchline{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;margin:10px 0}
+.switch{appearance:none;width:32px;height:18px;padding:0;border:0;border-radius:20px;background:#484b68;position:relative;cursor:pointer}
+.switch:before{content:"";position:absolute;width:12px;height:12px;left:3px;top:3px;border-radius:50%;background:white;transition:.2s}
+.switch:checked{background:#8178e9}
+.switch:checked:before{left:17px}
+input[type=range]{padding:0;accent-color:#a89bff}
+.bottom-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:9px;margin-top:12px}
+.bottom-grid .card{min-height:80px}
+.progress{height:4px;background:#ffffff16;border-radius:9px;overflow:hidden;margin:8px 0}
+.progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--a),var(--b));transition:width .4s}
+.swatches{display:flex;gap:7px;flex-wrap:wrap}
+.swatch{width:25px;height:25px;border:1px solid #ffffff55;border-radius:8px;padding:0}
+.toast{position:fixed;z-index:99;bottom:20px;left:50%;transform:translate(-50%,15px);
+ opacity:0;pointer-events:none;padding:11px 17px;border:1px solid #aaa2ff55;
+ border-radius:11px;background:#1c2041;color:white;font-size:11px;transition:.25s;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+#ambient{position:fixed;inset:0;pointer-events:none;z-index:5}
+body.reduce *,body.reduce *:before,body.reduce *:after{animation:none!important;transition:none!important}
+body.compact .layout{grid-template-columns:65px minmax(0,1fr) var(--right)}
+body.compact .nav{justify-content:center;font-size:0}
+body.compact .nav .ico{font-size:17px}
+body.compact .side-head,body.compact .sidebar-bottom{display:none}
+@keyframes float{to{transform:translate(35px,28px) scale(1.1)}}
+@media(max-width:1100px){
+ :root{--side:190px;--right:230px}
+ .top-description{display:none}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ body{overflow:auto}
+ #app{height:auto;min-height:100%;overflow:visible}
+ #intro{position:relative;min-height:100vh;padding:15px}
+ .intro-glass{width:100%;min-height:90vh;padding:18px}
+ .intro-body{grid-template-columns:1fr;gap:18px;padding:30px 5%}
+ .intro-right{border-left:0;border-top:1px solid #ffffff2c;padding:20px 0}
+ .intro-left h1{font-size:50px}
+ #studio{height:auto;min-height:100vh;grid-template-rows:auto auto}
+ .topbar{min-height:60px;flex-wrap:wrap;padding:9px}
+ .brand{min-width:0}
+ .layout{display:flex;flex-direction:column}
+ .sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:220px}
+ .side-head,.sidebar-bottom{display:none}
+ .center{overflow:visible;min-height:600px}
+ .rightbar{display:block}
+ .bottom-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div id="app">
+<!-- TRANG GIỚI THIỆU -->
+<section id="intro">
+ <div class="orb one"></div><div class="orb two"></div><div class="orb three"></div>
+ <div class="curve"></div><div class="curve two"></div>
+ <div class="intro-glass">
+  <header class="intro-nav">
+   <div class="intro-logo">NEON<span>.</span></div>
+   <nav class="intro-menu">
+    <button data-intro="home">TRANG CHỦ</button>
+    <button data-intro="about">GIỚI THIỆU</button>
+    <button data-intro="product">SẢN PHẨM</button>
+    <button data-intro="service">DỊCH VỤ</button>
+   </nav>
+  </header>
+  <div class="intro-body">
+   <div class="intro-left">
+    <div class="intro-kicker">KHÔNG GIAN SÁNG TẠO</div>
+    <h1>BUILD<br>BY<br><span>BAOHUY</span></h1>
+    <p>Tôi là Bao Huy, chưa có nhiều thời gian học lập trình. Đây là một trong những website hữu ích tôi đã tạo ra, hy vọng sẽ mang đến cho bạn những công cụ sáng tạo thú vị. Hãy trải nghiệm và để lại đánh giá nhé!</p>
+   </div>
+   <div class="intro-right">
+    <div class="eyebrow">NEON CREATIVE STUDIO</div>
+    <h2>SÁNG TẠO<br>KHÔNG GIỚI HẠN</h2>
+    <p>Một không gian đa công cụ dành cho sáng tạo hình ảnh, xây dựng câu lệnh, thiết kế, hiệu ứng thị giác và âm thanh. Khám phá các công cụ và biến ý tưởng thành trải nghiệm trực quan.</p>
+    <p class="intro-quote">Từ ý tưởng đến trải nghiệm — tất cả trong một không gian.</p>
+    <button class="explore" id="enterStudio">CHUYỂN TIẾP →</button>
+   </div>
+  </div>
+  <footer class="intro-footer">
+   <span>NEON CREATIVE STUDIO · 2026</span>
+   <div class="intro-dots"><i></i><i></i></div>
+  </footer>
+ </div>
+</section>
+
+<!-- KHÔNG GIAN LÀM VIỆC -->
+<section id="studio" class="hidden">
+ <header class="topbar">
+  <button class="btn" id="toggleSidebar" title="Thu gọn thanh công cụ">☰</button>
+  <div class="brand"><div class="brand-icon">✦</div><div>NEON CREATIVE<small>CREATIVE WORKSPACE</small></div></div>
+  <div class="top-description">Không gian sáng tạo đa phương tiện</div>
+  <div class="top-controls">
+   <span class="status">● SẴN SÀNG</span>
+   <button class="btn" id="zoomMinus" title="Thu nhỏ">−</button>
+   <button class="btn" id="zoomValue">100%</button>
+   <button class="btn" id="zoomPlus" title="Phóng to">+</button>
+   <button class="btn" id="audioButton" title="Bật/tắt âm thanh">♫</button>
+   <button class="btn" id="backIntro" title="Về trang giới thiệu">⌂</button>
+  </div>
+ </header>
+ <div class="layout">
+  <aside class="panel sidebar">
+   <div class="side-head">KHÔNG GIAN LÀM VIỆC</div>
+   <button class="nav active" data-page="home"><span class="ico">⌂</span>Tổng quan</button>
+   <button class="nav" data-page="prompt"><span class="ico">✎</span>Prompt Studio</button>
+   <button class="nav" data-page="creative"><span class="ico">✧</span>AI Creative Lab</button>
+   <button class="nav" data-page="fx"><span class="ico">◈</span>Visual FX Lab</button>
+   <button class="nav" data-page="audio"><span class="ico">♫</span>Audio Lab</button>
+   <button class="nav" data-page="design"><span class="ico">▧</span>Design Studio</button>
+   <button class="nav" data-page="workflow"><span class="ico">⌘</span>AI Workflow</button>
+   <button class="nav" data-page="gallery"><span class="ico">▦</span>Thư viện cảm hứng</button>
+   <button class="nav" data-page="settings"><span class="ico">⚙</span>Cá nhân hóa</button>
+   <div class="sidebar-bottom"><div class="workspace-info"><strong>✦ NEON WORKSPACE</strong>
+    <p>Không gian sáng tạo cá nhân. Các công cụ AI đang ở chế độ mô phỏng.</p></div></div>
+  </aside>
+
+  <main class="panel center" id="center">
+   <!-- TỔNG QUAN -->
+   <section class="page" id="page-home">
+    <div class="page-head"><div><div class="kicker">NEON / CREATIVE WORKSPACE</div>
+     <h1>Không gian sáng tạo của bạn</h1><div class="subtitle">Tạo ý tưởng, thiết kế, xây dựng Prompt và khám phá hiệu ứng trong một nơi.</div>
+    </div><span class="tag">✦ PHIÊN MỚI</span></div>
+    <div class="grid">
+     <button class="tool" data-open="prompt"><div class="symbol">✎</div><strong>Prompt Studio</strong><p>Xây dựng và tối ưu câu lệnh sáng tạo.</p></button>
+     <button class="tool" data-open="creative"><div class="symbol">✧</div><strong>AI Creative Lab</strong><p>Phát triển concept và ý tưởng đa phương tiện.</p></button>
+     <button class="tool" data-open="fx"><div class="symbol">◈</div><strong>Visual FX Lab</strong><p>Liquid Glass, Aurora, hạt sáng và hiệu ứng.</p></button>
+     <button class="tool" data-open="audio"><div class="symbol">♫</div><strong>Audio Lab</strong><p>Âm thanh tương tác và âm nền.</p></button>
+     <button class="tool" data-open="design"><div class="symbol">▧</div><strong>Design Studio</strong><p>Màu sắc, gradient và thiết kế giao diện.</p></button>
+     <button class="tool" data-open="workflow"><div class="symbol">⌘</div><strong>AI Workflow</strong><p>Xây dựng quy trình sáng tạo theo bước.</p></button>
+    </div>
+    <div class="section card"><div class="spread"><h3>Không gian sáng tạo</h3><span class="tag">LIVE PREVIEW</span></div>
+     <div class="preview"><div><div class="preview-icon">✦</div><strong>Ý tưởng bắt đầu từ đây</strong><p class="muted">Chọn một công cụ để bắt đầu.</p></div></div>
+    </div>
+    <div class="section card"><h3>Công cụ trong hệ thống</h3><div class="row">
+     <span class="tag">Prompt</span><span class="tag">Hình ảnh</span><span class="tag">Video concept</span>
+     <span class="tag">Hiệu ứng</span><span class="tag">Âm thanh</span><span class="tag">Thiết kế</span>
+     <span class="tag">Quy trình</span></div></div>
+   </section>
+
+   <!-- PROMPT -->
+   <section class="page hidden" id="page-prompt">
+    <div class="page-head"><div><div class="kicker">01 / PROMPT ENGINEERING</div><h1>Prompt Studio</h1>
+     <div class="subtitle">Soạn thảo, kết hợp, lưu và tối ưu câu lệnh sáng tạo.</div></div><span class="tag">PROMPT BUILDER</span></div>
+    <div class="card">
+     <h3>Trình xây dựng Prompt</h3>
+     <div class="field"><label>Ý tưởng / Chủ thể chính</label><input id="subject" placeholder="Ví dụ: Khu vườn Nhật Bản lúc hoàng hôn..."></div>
+     <div class="field"><label>Phong cách</label><select id="style">
+      <option>Điện ảnh chân thực</option><option>Pixel Art</option><option>Anime</option>
+      <option>3D Stylized</option><option>Fantasy</option><option>Cyberpunk</option>
+      <option>Liquid Glass</option><option>Tối giản</option></select></div>
+     <div class="field"><label>Ánh sáng</label><input id="lighting" placeholder="Ánh sáng thể tích, sương mù, ánh vàng..."></div>
+     <div class="field"><label>Góc máy và bố cục</label><input id="camera" placeholder="Góc rộng, cận cảnh, đối xứng..."></div>
+     <div class="field"><label>Chi tiết bổ sung</label><textarea id="details" placeholder="Vật liệu, cảm xúc, môi trường, màu sắc..."></textarea></div>
+     <div class="row"><button class="btn primary" id="generatePrompt">✦ Xây dựng Prompt</button>
+      <button class="btn" id="optimizePrompt">Tối ưu</button><button class="btn" id="copyPrompt">Sao chép</button>
+      <button class="btn" id="savePrompt">Lưu Prompt</button><button class="btn" id="clearPrompt">Xóa</button></div>
+    </div>
+    <div class="section card"><div class="spread"><h3>Kết quả Prompt</h3><span class="tag">BẢN NHÁP</span></div>
+     <div class="result" id="promptResult">Câu lệnh của bạn sẽ xuất hiện ở đây.</div></div>
+    <div class="section card"><h3>Thư viện Prompt đã lưu</h3><div id="savedPrompts" class="result">Chưa có Prompt được lưu.</div></div>
+   </section>
+
+   <!-- CREATIVE -->
+   <section class="page hidden" id="page-creative">
+    <div class="page-head"><div><div class="kicker">02 / CREATIVE GENERATION</div><h1>AI Creative Lab</h1>
+     <div class="subtitle">Phòng phát triển ý tưởng, concept hình ảnh và kịch bản sáng tạo.</div></div><span class="tag">CREATIVE LAB</span></div>
+    <div class="card"><h3>Phát triển ý tưởng</h3>
+     <div class="field"><label>Mô tả ý tưởng</label><textarea id="creativeInput" placeholder="Mô tả ý tưởng bạn muốn phát triển..."></textarea></div>
+     <div class="row"><button class="btn primary" data-creative="image">Phát triển hình ảnh</button>
+      <button class="btn" data-creative="story">Phác thảo kịch bản</button>
+      <button class="btn" data-creative="brand">Định hướng thương hiệu</button>
+      <button class="btn" data-creative="video">Concept video</button></div>
+    </div>
+    <div class="section card"><h3>Kết quả sáng tạo</h3><div class="result" id="creativeResult">Nhập ý tưởng và chọn một tác vụ.</div></div>
+    <div class="section grid">
+     <button class="tool" data-creative="image"><div class="symbol">▧</div><strong>Concept hình ảnh</strong><p>Phát triển bố cục, ánh sáng và chất liệu.</p></button>
+     <button class="tool" data-creative="story"><div class="symbol">✎</div><strong>Kịch bản</strong><p>Phác thảo câu chuyện và nội dung.</p></button>
+     <button class="tool" data-creative="video"><div class="symbol">▶</div><strong>Video concept</strong><p>Ý tưởng cảnh quay và chuyển động.</p></button>
+    </div>
+   </section>
+
+   <!-- FX -->
+   <section class="page hidden" id="page-fx">
+    <div class="page-head"><div><div class="kicker">03 / VISUAL EXPERIMENTS</div><h1>Visual FX Lab</h1>
+     <div class="subtitle">Điều khiển hiệu ứng trực quan của không gian.</div></div><span class="tag">VISUAL ENGINE</span></div>
+    <div class="preview" id="fxPreview"><div><div class="preview-icon">◉</div><strong>NEON VISUAL ENGINE</strong><p class="muted">Hiệu ứng xem trước</p></div></div>
+    <div class="section grid">
+     <div class="card"><h3>Liquid Glass</h3><p class="muted">Kính mờ và chiều sâu.</p><label class="switchline">Bật hiệu ứng <input class="switch" type="checkbox" data-fx="glass" checked></label></div>
+     <div class="card"><h3>Aurora</h3><p class="muted">Dải sáng cực quang.</p><label class="switchline">Bật hiệu ứng <input class="switch" type="checkbox" data-fx="aurora" checked></label></div>
+     <div class="card"><h3>Particles</h3><p class="muted">Hạt sáng chuyển động.</p><label class="switchline">Bật hiệu ứng <input class="switch" type="checkbox" data-fx="particles" checked></label></div>
+     <div class="card"><h3>Bloom & Glow</h3><p class="muted">Ánh sáng phát quang.</p><label class="switchline">Bật hiệu ứng <input class="switch" type="checkbox" data-fx="bloom" checked></label></div>
+     <div class="card"><h3>Distortion</h3><p class="muted">Biến dạng thị giác.</p><label class="switchline">Bật hiệu ứng <input class="switch" type="checkbox" data-fx="distortion"></label></div>
+     <div class="card"><h3>Holographic</h3><p class="muted">Ánh sắc hologram.</p><label class="switchline">Bật hiệu ứng <input class="switch" type="checkbox" data-fx="holo" checked></label></div>
+    </div>
+    <div class="section card"><h3>Cường độ hiệu ứng</h3><input id="intensity" type="range" min="0" max="100" value="65"><div class="muted" id="intensityValue">65%</div></div>
+   </section>
+
+   <!-- AUDIO -->
+   <section class="page hidden" id="page-audio">
+    <div class="page-head"><div><div class="kicker">04 / AUDIO EXPERIENCE</div><h1>Audio Lab</h1>
+     <div class="subtitle">Âm thanh giao diện, âm nền và phản hồi tương tác.</div></div><span class="tag">AUDIO ENGINE</span></div>
+    <div class="card"><h3>Bộ điều khiển âm thanh</h3>
+     <label class="switchline">Âm thanh giao diện <input class="switch" id="audioEnabled" type="checkbox" checked></label>
+     <label class="switchline">Âm nền không gian <input class="switch" id="ambientEnabled" type="checkbox"></label>
+     <div class="field"><label>Âm lượng tổng</label><input id="volume" type="range" min="0" max="100" value="30"></div>
+     <div class="row"><button class="btn primary" id="testAudio">▶ Thử âm thanh</button><button class="btn" id="stopAmbient">Dừng âm nền</button></div>
+    </div>
+    <div class="section grid">
+     <button class="tool" data-audio="click"><div class="symbol">●</div><strong>Âm thanh nhấn</strong><p>Thử âm thanh khi nhấn.</p></button>
+     <button class="tool" data-audio="tab"><div class="symbol">⌁</div><strong>Âm thanh chuyển tab</strong><p>Thử âm chuyển cảnh.</p></button>
+     <button class="tool" data-audio="success"><div class="symbol">✧</div><strong>Âm thanh hoàn tất</strong><p>Thử âm báo thành công.</p></button>
+    </div>
+    <div class="section card"><h3>Trực quan hóa âm thanh</h3><div class="preview" id="equalizer"><div class="preview-icon">♫</div></div></div>
+   </section>
+
+   <!-- DESIGN -->
+   <section class="page hidden" id="page-design">
+    <div class="page-head"><div><div class="kicker">05 / DESIGN SYSTEM</div><h1>Design Studio</h1>
+     <div class="subtitle">Tùy chỉnh bảng màu, gradient và thành phần giao diện.</div></div><span class="tag">DESIGN TOOLS</span></div>
+    <div class="card"><h3>Bảng màu chủ đạo</h3><div class="swatches">
+     <button class="swatch" style="background:#6deaff" data-color="#6deaff"></button>
+     <button class="swatch" style="background:#a58bff" data-color="#a58bff"></button>
+     <button class="swatch" style="background:#f39bdd" data-color="#f39bdd"></button>
+     <button class="swatch" style="background:#83f3c4" data-color="#83f3c4"></button>
+     <button class="swatch" style="background:#ffbd72" data-color="#ffbd72"></button>
+     <button class="swatch" style="background:#ffffff" data-color="#ffffff"></button>
+    </div><p class="muted">Chọn màu để thay đổi màu nhấn toàn giao diện.</p></div>
+    <div class="section card"><h3>Gradient Studio</h3>
+     <div class="field"><label>Phong cách gradient</label><select id="gradientChoice">
+      <option value="aurora">Cực quang</option><option value="sunset">Hoàng hôn</option>
+      <option value="ocean">Đại dương</option><option value="cosmos">Vũ trụ tím</option></select></div>
+     <div class="preview" id="gradientPreview"><strong>XEM TRƯỚC</strong></div>
+    </div>
+    <div class="section card"><h3>Thành phần giao diện</h3><div class="row">
+     <button class="btn primary">Nút chính</button><button class="btn">Nút phụ</button>
+     <span class="tag">Nhãn</span></div></div>
+   </section>
+
+   <!-- WORKFLOW -->
+   <section class="page hidden" id="page-workflow">
+    <div class="page-head"><div><div class="kicker">06 / CREATIVE PIPELINE</div><h1>AI Workflow</h1>
+     <div class="subtitle">Xây dựng các bước trong quy trình sáng tạo.</div></div><span class="tag">WORKFLOW</span></div>
+    <div class="card"><h3>Quy trình mới</h3>
+     <div class="field"><label>Tên quy trình</label><input id="flowName" placeholder="Ví dụ: Thiết kế concept nhân vật"></div>
+     <div class="row"><button class="btn" data-step="1">＋ Nghiên cứu</button><button class="btn" data-step="2">＋ Viết Prompt</button>
+      <button class="btn" data-step="3">＋ Thiết kế</button><button class="btn" data-step="4">＋ Hoàn thiện</button></div>
+     <div class="section" id="flowSteps" class="result">Chưa có bước nào.</div>
+     <div class="row section"><button class="btn primary" id="runWorkflow">▶ Chạy quy trình</button><button class="btn" id="clearWorkflow">Xóa quy trình</button></div>
+    </div>
+    <div class="section card"><h3>Nhật ký quy trình</h3><div id="flowLog" class="result">Chưa có hoạt động.</div></div>
+   </section>
+
+   <!-- GALLERY -->
+   <section class="page hidden" id="page-gallery">
+    <div class="page-head"><div><div class="kicker">07 / INSPIRATION</div><h1>Thư viện cảm hứng</h1>
+     <div class="subtitle">Khám phá phong cách, chủ đề và định hướng hình ảnh.</div></div><span class="tag">GALLERY</span></div>
+    <div class="grid">
+     <button class="tool" data-inspire="Pixel Art"><div class="symbol">🌸</div><strong>Pixel Art</strong><p>Thế giới pixel và cảnh quan.</p></button>
+     <button class="tool" data-inspire="Cyberpunk"><div class="symbol">🌃</div><strong>Cyberpunk</strong><p>Thành phố neon tương lai.</p></button>
+     <button class="tool" data-inspire="Fantasy"><div class="symbol">🐉</div><strong>Fantasy</strong><p>Sinh vật và thế giới huyền ảo.</p></button>
+     <button class="tool" data-inspire="Japanese Garden"><div class="symbol">🍁</div><strong>Vườn Nhật Bản</strong><p>Hồ nước, cây cối và kiến trúc.</p></button>
+     <button class="tool" data-inspire="Cosmic Galaxy"><div class="symbol">🪐</div><strong>Vũ trụ</strong><p>Hành tinh, tinh vân và thiên hà.</p></button>
+     <button class="tool" data-inspire="Liquid Glass"><div class="symbol">💎</div><strong>Liquid Glass</strong><p>Kính trong suốt và phản chiếu.</p></button>
+    </div>
+    <div class="section card"><h3>Phong cách đã chọn</h3><div id="inspirationResult" class="result">Chọn một phong cách để xem mô tả.</div></div>
+   </section>
+
+   <!-- SETTINGS -->
+   <section class="page hidden" id="page-settings">
+    <div class="page-head"><div><div class="kicker">08 / PERSONALIZATION</div><h1>Cá nhân hóa</h1>
+     <div class="subtitle">Điều chỉnh giao diện và trải nghiệm.</div></div><span class="tag">SETTINGS</span></div>
+    <div class="card"><h3>Hiệu ứng giao diện</h3>
+     <label class="switchline">Hiệu ứng nền <input class="switch" id="backgroundToggle" type="checkbox" checked></label>
+     <label class="switchline">Chuyển động <input class="switch" id="motionToggle" type="checkbox" checked></label>
+     <label class="switchline">Giảm chuyển động <input class="switch" id="reducedToggle" type="checkbox"></label>
+     <label class="switchline">Âm thanh tương tác <input class="switch" id="soundSetting" type="checkbox" checked></label>
+    </div>
+    <div class="section card"><h3>Thu phóng giao diện</h3><div class="row">
+     <button class="btn" id="settingMinus">− Thu nhỏ</button><button class="btn" id="settingReset">100%</button><button class="btn" id="settingPlus">＋ Phóng to</button></div>
+     <p class="muted">Điều chỉnh tỷ lệ hiển thị toàn bộ giao diện.</p></div>
+    <div class="section card"><h3>Thông tin hệ thống</h3><p class="muted">NEON CREATIVE STUDIO. Các chức năng tạo sinh AI, lưu trữ trực tuyến và cộng tác cần tích hợp máy chủ hoặc API riêng.</p></div>
+   </section>
+
+   <div class="bottom-grid">
+    <div class="card"><div class="spread"><h3>Hàng đợi tác vụ</h3><span class="tag">LOCAL</span></div>
+     <div class="muted" id="queueText">Chưa có tác vụ.</div><div class="progress"><span id="queueProgress"></span></div></div>
+    <div class="card"><h3>Dòng thời gian</h3><div class="muted" id="timeline">Phiên làm việc mới.</div></div>
+    <div class="card"><h3>Trạng thái</h3><div class="muted" id="systemStatus">Sẵn sàng.</div></div>
+   </div>
+  </main>
+
+  <aside class="panel rightbar">
+   <h3 class="right-title">Thuộc tính & Công cụ</h3>
+   <div class="prop"><div class="prop-title">KHÔNG GIAN LÀM VIỆC</div>
+    <small>NEON Creative Workspace</small><p class="muted">Bố cục PC ngang · Landscape</p>
+    <small>Trạng thái</small><p class="muted">Đang hoạt động</p></div>
+   <div class="prop"><div class="prop-title">HIỆU ỨNG NHANH</div>
+    <label class="switchline">Liquid Glass <input class="switch" type="checkbox" data-fx="glass" checked></label>
+    <label class="switchline">Aurora <input class="switch" type="checkbox" data-fx="aurora" checked></label>
+    <label class="switchline">Particles <input class="switch" type="checkbox" data-fx="particles" checked></label>
+    <label class="switchline">Holographic <input class="switch" type="checkbox" data-fx="holo" checked></label>
+   </div>
+   <div class="prop"><div class="prop-title">MÀU NHẤN</div><div class="swatches">
+    <button class="swatch" style="background:#6deaff" data-color="#6deaff"></button>
+    <button class="swatch" style="background:#a58bff" data-color="#a58bff"></button>
+    <button class="swatch" style="background:#f39bdd" data-color="#f39bdd"></button>
+    <button class="swatch" style="background:#83f3c4" data-color="#83f3c4"></button>
+   </div></div>
+   <div class="prop"><div class="prop-title">THAO TÁC NHANH</div>
+    <button class="btn" style="width:100%;margin:3px 0" data-open="prompt">✎ Prompt Studio</button>
+    <button class="btn" style="width:100%;margin:3px 0" data-open="fx">◈ Visual FX Lab</button>
+    <button class="btn" style="width:100%;margin:3px 0" data-open="audio">♫ Audio Lab</button>
+   </div>
+   <div class="prop"><div class="prop-title">THÔNG TIN</div>
+    <small>Công cụ AI hiện đang chạy mô phỏng cục bộ, chưa kết nối dịch vụ AI trực tuyến.</small></div>
+  </aside>
+ </div>
+</section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let zoom=1,soundOn=true,ambientOn=false,volume=.3,audio=null,ambientNodes=[];
+let flow=[],saved=[],oldPrompt="",toastTimer;
+const fxState={glass:true,aurora:true,particles:true,bloom:true,distortion:false,holo:true};
+function toast(t){
+ const el=$("#toast");el.textContent=t;el.classList.add("show");
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2200);
+}
+function status(t){$("#timeline").textContent=t;$("#systemStatus").textContent=t}
+function zoomTo(v){
+ zoom=Math.max(.75,Math.min(1.3,v));
+ $("#zoomValue").textContent=Math.round(zoom*100)+"%";
+ document.documentElement.style.setProperty("--scale",zoom);
+ $("#studio").style.zoom=zoom;
+}
+$("#zoomPlus").onclick=()=>zoomTo(zoom+.05);
+$("#zoomMinus").onclick=()=>zoomTo(zoom-.05);
+$("#settingPlus").onclick=()=>zoomTo(zoom+.05);
+$("#settingMinus").onclick=()=>zoomTo(zoom-.05);
+$("#settingReset").onclick=()=>zoomTo(1);
+$("#toggleSidebar").onclick=()=>document.body.classList.toggle("compact");
+
+function enter(){
+ $("#intro").classList.add("hidden");$("#studio").classList.remove("hidden");
+ status("Đã vào không gian NEON CREATIVE STUDIO");
+ toast("Chào mừng đến với NEON CREATIVE STUDIO");
+}
+$("#enterStudio").onclick=enter;
+$("#backIntro").onclick=()=>{
+ $("#studio").classList.add("hidden");$("#intro").classList.remove("hidden");
+ status("Đã quay lại trang giới thiệu");
+};
+$$("[data-intro]").forEach(b=>b.onclick=()=>{
+ const t=b.dataset.intro;
+ if(t==="product"||t==="service")enter();
+ else toast(t==="about"?"NEON CREATIVE STUDIO được xây dựng bởi Bao Huy.":"Bạn đang ở trang chủ.");
+});
+
+function openPage(name){
+ const target=$("#page-"+name);if(!target)return;
+ $$(".page").forEach(p=>p.classList.add("hidden"));
+ target.classList.remove("hidden");
+ $$(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ $("#center").scrollTop=0;
+ status("Đã mở: "+name);
+ sound("tab");
+}
+$$("[data-page]").forEach(b=>b.onclick=()=>openPage(b.dataset.page));
+$$("[data-open]").forEach(b=>b.onclick=()=>openPage(b.dataset.open));
+
+function audioContext(){
+ const C=window.AudioContext||window.webkitAudioContext;
+ if(!C)throw new Error("Trình duyệt không hỗ trợ Web Audio");
+ if(!audio)audio=new C();
+ if(audio.state==="suspended")audio.resume();
+ return audio;
+}
+function sound(type="click"){
+ if(!soundOn)return;
+ try{
+  const ac=audioContext(),osc=ac.createOscillator(),gain=ac.createGain();
+  const now=ac.currentTime;
+  const f={click:480,tab:650,success:820,test:420}[type]||480;
+  osc.type="sine";osc.frequency.setValueAtTime(f,now);
+  osc.frequency.exponentialRampToValueAtTime(f*1.45,now+.09);
+  gain.gain.setValueAtTime(Math.max(.001,volume*.13),now);
+  gain.gain.exponentialRampToValueAtTime(.001,now+.16);
+  osc.connect(gain);gain.connect(ac.destination);osc.start(now);osc.stop(now+.17);
+ }catch(e){console.warn(e);toast("Không thể phát âm thanh trên trình duyệt này");}
+}
+function startAmbient(){
+ try{
+  const ac=audioContext(),osc=ac.createOscillator(),osc2=ac.createOscillator(),gain=ac.createGain();
+  osc.type="sine";osc.frequency.value=110;osc2.type="sine";osc2.frequency.value=164.8;
+  gain.gain.value=volume*.018;
+  osc.connect(gain);osc2.connect(gain);gain.connect(ac.destination);
+  osc.start();osc2.start();ambientNodes=[osc,osc2,gain];ambientOn=true;
+ }catch(e){toast("Không thể bật âm nền")}
+}
+function stopAmbient(){
+ ambientNodes.slice(0,2).forEach(n=>{try{n.stop()}catch(e){}});
+ ambientNodes=[];ambientOn=false;$("#ambientEnabled").checked=false;
+}
+function setSound(v){
+ soundOn=v;$("#audioEnabled").checked=v;$("#soundSetting").checked=v;
+ $("#audioButton").textContent=v?"♫":"♩";
+}
+$("#audioButton").onclick=()=>{setSound(!soundOn);if(soundOn)sound("success");toast(soundOn?"Đã bật âm thanh":"Đã tắt âm thanh")};
+$("#audioEnabled").onchange=e=>setSound(e.target.checked);
+$("#soundSetting").onchange=e=>setSound(e.target.checked);
+$("#ambientEnabled").onchange=e=>{
+ if(e.target.checked)startAmbient();else stopAmbient();
+};
+$("#stopAmbient").onclick=stopAmbient;
+$("#volume").oninput=e=>{
+ volume=Number(e.target.value)/100;
+ if(ambientOn){stopAmbient();startAmbient()}
+};
+$("#testAudio").onclick=()=>sound("test");
+$$("[data-audio]").forEach(b=>b.onclick=()=>sound(b.dataset.audio));
+
+function task(name,fn){
+ $("#queueText").textContent="Đang xử lý: "+name;
+ $("#queueProgress").style.width="15%";
+ requestAnimationFrame(()=>$("#queueProgress").style.width="100%");
+ try{fn();status("Hoàn tất: "+name);sound("success")}
+ catch(e){console.error(e);toast("Có lỗi khi thực hiện thao tác")}
+ setTimeout(()=>{$("#queueText").textContent="Hoàn tất: "+name},400);
+}
+$("#generatePrompt").onclick=()=>task("Xây dựng Prompt",()=>{
+ const s=$("#subject").value.trim();
+ if(!s){toast("Hãy nhập ý tưởng trước");return}
+ oldPrompt=$("#promptResult").textContent;
+ $("#promptResult").textContent=
+ `${s}. Phong cách: ${$("#style").value}. Ánh sáng: ${$("#lighting").value||"Ánh sáng điện ảnh tự nhiên"}. Góc máy và bố cục: ${$("#camera").value||"Bố cục cân bằng, điểm nhìn rõ ràng"}. Chi tiết bổ sung: ${$("#details").value||"Độ chi tiết cao, màu sắc hài hòa, chất lượng chuyên nghiệp"}.`;
+});
+$("#optimizePrompt").onclick=()=>{
+ const p=$("#promptResult").textContent;
+ if(p.startsWith("Câu lệnh"))return toast("Hãy xây dựng Prompt trước");
+ oldPrompt=p;
+ $("#promptResult").textContent=p+" Tăng cường chiều sâu không gian, hệ thống ánh sáng nhất quán, chi tiết vật liệu tinh tế, bố cục có điểm nhấn, chất lượng hình ảnh cao.";
+ toast("Đã thêm gợi ý tối ưu");
+};
+$("#copyPrompt").onclick=async()=>{
+ const p=$("#promptResult").textContent;
+ if(p.startsWith("Câu lệnh"))return toast("Chưa có Prompt");
+ try{await navigator.clipboard.writeText(p);toast("Đã sao chép")}
+ catch(e){toast("Trình duyệt chưa cấp quyền sao chép")}
+};
+$("#savePrompt").onclick=()=>{
+ const p=$("#promptResult").textContent;
+ if(p.startsWith("Câu lệnh"))return toast("Chưa có Prompt để lưu");
+ saved.push(p);
+ $("#savedPrompts").textContent=saved.map((x,i)=>`${i+1}. ${x}`).join("\n\n");
+ toast("Đã lưu Prompt trong phiên hiện tại");
+};
+$("#clearPrompt").onclick=()=>{
+ ["subject","lighting","camera","details"].forEach(id=>$("#"+id).value="");
+ $("#promptResult").textContent="Câu lệnh của bạn sẽ xuất hiện ở đây.";
+};
+
+function creative(type){
+ const s=$("#creativeInput").value.trim();
+ if(!s)return toast("Hãy nhập ý tưởng trước");
+ const labels={
+ image:"ĐỊNH HƯỚNG HÌNH ẢNH",
+ story:"PHÁC THẢO KỊCH BẢN",
+ brand:"ĐỊNH HƯỚNG THƯƠNG HIỆU",
+ video:"CONCEPT VIDEO"
+ };
+ const output=`${labels[type]}\n\nÝ tưởng: ${s}\n\nĐịnh hướng:\n• Xác định chủ thể và điểm nhấn chính.\n• Xây dựng bố cục và nhịp điệu thị giác.\n• Chọn bảng màu, chất liệu và ánh sáng phù hợp.\n• Duy trì phong cách nhất quán.\n\nĐây là bản gợi ý mô phỏng cục bộ, chưa được tạo bởi mô hình AI trực tuyến.`;
+ $("#creativeResult").textContent=output;
+}
+$$("[data-creative]").forEach(b=>b.onclick=()=>creative(b.dataset.creative));
+
+function setFx(name,on){
+ fxState[name]=on;
+ const preview=$("#fxPreview");
+ preview.style.backdropFilter=fxState.glass?"blur(16px)":"none";
+ preview.style.boxShadow=fxState.bloom?"inset 0 0 60px #a58bff35":"none";
+ preview.style.filter=fxState.distortion?"saturate(1.7) contrast(1.12)":"none";
+ preview.style.background=fxState.aurora?
+ "radial-gradient(ellipse at 20% 30%,#5c54a855,transparent 40%),radial-gradient(ellipse at 80% 70%,#2a9aaf44,transparent 42%),linear-gradient(140deg,#141b3c,#0b1024)":
+ "linear-gradient(140deg,#141b3c,#0b1024)";
+}
+$$("[data-fx]").forEach(el=>{
+ el.onchange=()=>setFx(el.dataset.fx,el.checked);
+});
+$("#intensity").oninput=e=>{
+ const n=Number(e.target.value);$("#intensityValue").textContent=n+"%";
+ $("#fxPreview").style.filter=`saturate(${.5+n/100}) brightness(${.7+n/350})`;
+};
+
+const gradients={
+ aurora:"linear-gradient(120deg,#173d60,#614b91,#286d72)",
+ sunset:"linear-gradient(120deg,#492c61,#ba5d76,#f3a66b)",
+ ocean:"linear-gradient(120deg,#082e4a,#146c8b,#56c7c1)",
+ cosmos:"linear-gradient(120deg,#15133f,#55399a,#ba83d9)"
+};
+$("#gradientChoice").onchange=e=>$("#gradientPreview").style.background=gradients[e.target.value];
+$$("[data-color]").forEach(b=>b.onclick=()=>{
+ document.documentElement.style.setProperty("--a",b.dataset.color);
+ toast("Đã đổi màu nhấn");
+});
+
+const steps={1:"Nghiên cứu ý tưởng",2:"Viết Prompt",3:"Thiết kế",4:"Hoàn thiện"};
+function renderFlow(){
+ $("#flowSteps").innerHTML=flow.length?flow.map((n,i)=>
+ `<div class="card" style="margin:6px 0;padding:9px"><span class="tag">${i+1}</span> ${steps[n]}
+ <button class="btn" data-remove="${i}" style="float:right">Xóa</button></div>`).join(""):"<p class='muted'>Chưa có bước nào.</p>";
+ $$("[data-remove]").forEach(b=>b.onclick=()=>{
+  flow.splice(Number(b.dataset.remove),1);renderFlow();
+ });
+}
+$$("[data-step]").forEach(b=>b.onclick=()=>{
+ const n=Number(b.dataset.step);
+ if(flow.includes(n))return toast("Bước này đã được thêm");
+ flow.push(n);renderFlow();
+});
+$("#clearWorkflow").onclick=()=>{flow=[];renderFlow();$("#flowLog").textContent="Đã xóa quy trình."};
+$("#runWorkflow").onclick=()=>{
+ if(!flow.length)return toast("Hãy thêm ít nhất một bước");
+ const name=$("#flowName").value||"Quy trình sáng tạo";
+ task("Chạy quy trình",()=>{
+  $("#flowLog").textContent=`${name}\n\n`+flow.map((n,i)=>`${i+1}. ${steps[n]} — Hoàn tất mô phỏng`).join("\n")+
+  "\n\nLưu ý: Quy trình hiện chạy mô phỏng cục bộ, chưa gọi API AI.";
+ });
+};
+
+const inspiration={
+ "Pixel Art":"Bảng màu giới hạn, pixel rõ nét, ánh sáng theo từng ô, cảnh vật có chiều sâu và chuyển động nhỏ.",
+ "Cyberpunk":"Đô thị tương lai, biển hiệu neon, mưa phản chiếu, tím xanh điện và không khí điện ảnh.",
+ "Fantasy":"Sinh vật huyền ảo, kiến trúc kỳ vĩ, ánh sáng ma thuật, vật liệu giàu chi tiết.",
+ "Japanese Garden":"Hồ nước, cầu gỗ, đá rêu, cây phong, hoa anh đào và ánh sáng dịu.",
+ "Cosmic Galaxy":"Hành tinh, tinh vân, bụi sao, vòng quỹ đạo và ánh sáng vũ trụ.",
+ "Liquid Glass":"Bề mặt kính trong, phản xạ môi trường, khúc xạ ánh sáng và lớp chiều sâu."
+};
+$$("[data-inspire]").forEach(b=>b.onclick=()=>{
+ $("#inspirationResult").textContent=b.dataset.inspire+"\n\n"+inspiration[b.dataset.inspire];
+});
+
+$("#backgroundToggle").onchange=e=>$("#stars").style.display=e.target.checked?"block":"none";
+$("#motionToggle").onchange=e=>document.body.classList.toggle("reduce",!e.target.checked);
+$("#reducedToggle").onchange=e=>{
+ document.body.classList.toggle("reduce",e.target.checked);
+ $("#motionToggle").checked=!e.target.checked;
+};
+$("#soundSetting").onchange=e=>setSound(e.target.checked);
+
+/* Phản hồi nhấn: âm thanh, ripple và ánh sáng */
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");
+ if(!b)return;
+ if(!b.hasAttribute("data-audio")&&!b.hasAttribute("data-page"))sound("click");
+});
+
+/* Nền hạt chuyển động */
+const canvas=$("#stars"),ctx=canvas.getContext("2d");
+let w=0,h=0,particles=[];
+function resize(){
+ const dpr=Math.min(devicePixelRatio||1,2);
+ w=innerWidth;h=innerHeight;
+ canvas.width=w*dpr;canvas.height=h*dpr;
+ canvas.style.width=w+"px";canvas.style.height=h+"px";
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ particles=Array.from({length:Math.min(100,Math.floor(w/13))},()=>({
+  x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.6+.3,
+  vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,a:Math.random()*.5+.1
+ }));
+}
+function animate(){
+ ctx.clearRect(0,0,w,h);
+ if($("#backgroundToggle").checked&&!document.body.classList.contains("reduce")){
+  for(const p of particles){
+   p.x+=p.vx;p.y+=p.vy;
+   if(p.x<0||p.x>w)p.vx*=-1;
+   if(p.y<0||p.y>h)p.vy*=-1;
+   ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+   ctx.fillStyle=`rgba(135,207,255,${p.a})`;ctx.fill();
+  }
+ }
+ requestAnimationFrame(animate);
+}
+addEventListener("resize",resize);resize();animate();
+zoomTo(1);
+})();
+</script>
+</body>
+</html>
