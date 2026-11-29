@@ -906,7 +906,7 @@ function fitLandscape(){
  stage.style.height=(portrait?width:height)+"px";
  stage.style.transform="translate(-50%,-50%) rotate("+(portrait?90:0)+"deg)";
  if(resizeRAF)cancelAnimationFrame(resizeRAF);
- resizeRAF=requestAnimationFrame(()=>{resize();const frame=$("#periodicFrame");if(frame&&frame.contentWindow){try{frame.contentWindow.dispatchEvent(new Event("resize"))}catch(e){}}});
+ resizeRAF=requestAnimationFrame(()=>{resize()});
 }
 addEventListener("resize",fitLandscape,{passive:true});
 addEventListener("orientationchange",()=>setTimeout(fitLandscape,80),{passive:true});
