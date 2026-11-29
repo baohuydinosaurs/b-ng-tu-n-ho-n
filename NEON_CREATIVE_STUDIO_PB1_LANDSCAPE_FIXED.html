@@ -616,7 +616,7 @@ button,.nav,.tool{touch-action:manipulation}
 (()=>{
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-$$(".page").forEach(page=>{
+$$$(".page").forEach(page=>{
  if(page.querySelector(".page-profile")) return;
  const head=page.querySelector(".page-head"); if(!head) return;
  const profile=document.createElement("div"); profile.className="page-profile";
@@ -660,7 +660,7 @@ $("#backIntro").onclick=()=>{
  $("#studio").classList.add("hidden");$("#intro").classList.remove("hidden");
  status("Đã quay lại trang giới thiệu");
 };
-$$$("[data-intro]").forEach(b=>b.onclick=()=>{
+$$$$("[data-intro]").forEach(b=>b.onclick=()=>{
  const t=b.dataset.intro;
  if(t==="product"||t==="service")enter();
  else toast(t==="about"?"NEON CREATIVE STUDIO được xây dựng bởi Bao Huy.":"Bạn đang ở trang chủ.");
@@ -668,15 +668,15 @@ $$$("[data-intro]").forEach(b=>b.onclick=()=>{
 
 function openPage(name){
  const target=$("#page-"+name);if(!target)return;
- $$(".page").forEach(p=>p.classList.add("hidden"));
+ $$$(".page").forEach(p=>p.classList.add("hidden"));
  target.classList.remove("hidden");
- $$("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ $$$("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
  $("#center").scrollTop=0;
  status("Đã mở: "+name);
  sound("tab");
 }
-$$$("[data-page]").forEach(b=>b.onclick=()=>openPage(b.dataset.page));
-$$$("[data-open]").forEach(b=>b.onclick=()=>openPage(b.dataset.open));
+$$$$("[data-page]").forEach(b=>b.onclick=()=>openPage(b.dataset.page));
+$$$$("[data-open]").forEach(b=>b.onclick=()=>openPage(b.dataset.open));
 
 function audioContext(){
  const C=window.AudioContext||window.webkitAudioContext;
@@ -727,7 +727,7 @@ $("#volume").oninput=e=>{
  if(ambientOn){stopAmbient();startAmbient()}
 };
 $("#testAudio").onclick=()=>sound("test");
-$$$("[data-audio]").forEach(b=>b.onclick=()=>sound(b.dataset.audio));
+$$$$("[data-audio]").forEach(b=>b.onclick=()=>sound(b.dataset.audio));
 
 function task(name,fn){
  $("#queueText").textContent="Đang xử lý: "+name;
@@ -781,7 +781,7 @@ function creative(type){
  const output=`${labels[type]}\n\nÝ tưởng: ${s}\n\nĐịnh hướng:\n• Xác định chủ thể và điểm nhấn chính.\n• Xây dựng bố cục và nhịp điệu thị giác.\n• Chọn bảng màu, chất liệu và ánh sáng phù hợp.\n• Duy trì phong cách nhất quán.\n\nĐây là bản gợi ý mô phỏng cục bộ, chưa được tạo bởi mô hình AI trực tuyến.`;
  $("#creativeResult").textContent=output;
 }
-$$$("[data-creative]").forEach(b=>b.onclick=()=>creative(b.dataset.creative));
+$$$$("[data-creative]").forEach(b=>b.onclick=()=>creative(b.dataset.creative));
 
 function setFx(name,on){
  fxState[name]=on;
@@ -793,7 +793,7 @@ function setFx(name,on){
  "radial-gradient(ellipse at 20% 30%,#5c54a855,transparent 40%),radial-gradient(ellipse at 80% 70%,#2a9aaf44,transparent 42%),linear-gradient(140deg,#141b3c,#0b1024)":
  "linear-gradient(140deg,#141b3c,#0b1024)";
 }
-$$$("[data-fx]").forEach(el=>{
+$$$$("[data-fx]").forEach(el=>{
  el.onchange=()=>setFx(el.dataset.fx,el.checked);
 });
 $("#intensity").oninput=e=>{
@@ -808,7 +808,7 @@ const gradients={
  cosmos:"linear-gradient(120deg,#15133f,#55399a,#ba83d9)"
 };
 $("#gradientChoice").onchange=e=>$("#gradientPreview").style.background=gradients[e.target.value];
-$$$("[data-color]").forEach(b=>b.onclick=()=>{
+$$$$("[data-color]").forEach(b=>b.onclick=()=>{
  document.documentElement.style.setProperty("--a",b.dataset.color);
  toast("Đã đổi màu nhấn");
 });
@@ -818,11 +818,11 @@ function renderFlow(){
  $("#flowSteps").innerHTML=flow.length?flow.map((n,i)=>
  `<div class="card" style="margin:6px 0;padding:9px"><span class="tag">${i+1}</span> ${steps[n]}
  <button class="btn" data-remove="${i}" style="float:right">Xóa</button></div>`).join(""):"<p class='muted'>Chưa có bước nào.</p>";
- $$$("[data-remove]").forEach(b=>b.onclick=()=>{
+ $$$$("[data-remove]").forEach(b=>b.onclick=()=>{
   flow.splice(Number(b.dataset.remove),1);renderFlow();
  });
 }
-$$$("[data-step]").forEach(b=>b.onclick=()=>{
+$$$$("[data-step]").forEach(b=>b.onclick=()=>{
  const n=Number(b.dataset.step);
  if(flow.includes(n))return toast("Bước này đã được thêm");
  flow.push(n);renderFlow();
@@ -845,7 +845,7 @@ const inspiration={
  "Cosmic Galaxy":"Hành tinh, tinh vân, bụi sao, vòng quỹ đạo và ánh sáng vũ trụ.",
  "Liquid Glass":"Bề mặt kính trong, phản xạ môi trường, khúc xạ ánh sáng và lớp chiều sâu."
 };
-$$$("[data-inspire]").forEach(b=>b.onclick=()=>{
+$$$$("[data-inspire]").forEach(b=>b.onclick=()=>{
  $("#inspirationResult").textContent=b.dataset.inspire+"\n\n"+inspiration[b.dataset.inspire];
 });
 
