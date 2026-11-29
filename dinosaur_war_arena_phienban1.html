@@ -1,0 +1,2954 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Dinosaur War Arena - 2D Pixel & 3D Open World</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --bg-dark: #070b10;
+    --sidebar-bg: #0f1722;
+    --panel-bg: #15202e;
+    --border-col: #263749;
+    --gold: #ffd36a;
+    --text-main: #f1f5f9;
+    --text-dim: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #04070a;
+    color: var(--text-main);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  /* KHÓA GIAO DIỆN MÀN HÌNH NGANG CHUẨN PC (DESKTOP LANDSCAPE) */
+  .desktop-stage {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: var(--bg-dark);
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  /* TỰ ĐỘNG XOAY NGANG 90 ĐỘ KHI CẦM ĐIỆN THOẠI DỌC */
+  @media screen and (orientation: portrait) {
+    .desktop-stage {
+      width: 100vh;
+      height: 100vw;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(90deg);
+      transform-origin: center center;
+    }
+  }
+
+  /* ================= CỘT TRÁI (310PX CỐ ĐỊNH) ================= */
+  .left-sidebar {
+    background: var(--sidebar-bg);
+    border-right: 2px solid var(--border-col);
+    height: 100%;
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .left-sidebar::-webkit-scrollbar { width: 5px; }
+  .left-sidebar::-webkit-scrollbar-thumb { background: #33485e; border-radius: 99px; }
+
+  .brand-header {
+    background: linear-gradient(135deg, #143327 0%, #162436 55%, #341d15 100%);
+    border: 1px solid #d97706;
+    border-radius: 8px;
+    padding: 6px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .brand-header h1 {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--gold);
+    letter-spacing: 0.3px;
+  }
+
+  .audio-btn {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid #38bdf8;
+    color: #e0f2fe;
+    padding: 3px 7px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .audio-btn.muted { border-color: #64748b; color: #94a3b8; }
+
+  .card {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-col);
+    border-radius: 8px;
+    padding: 6px 8px;
+  }
+
+  .card-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  textarea, select {
+    width: 100%;
+    background: #090f16;
+    color: #f8fafc;
+    border: 1px solid #33485c;
+    border-radius: 6px;
+    padding: 5px 7px;
+    font-size: 11px;
+    font-family: inherit;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 52px;
+    max-height: 98px;
+    line-height: 1.3;
+  }
+
+  textarea:focus, select:focus { outline: none; border-color: var(--gold); }
+
+  .btn-row {
+    display: flex;
+    gap: 4px;
+    margin-top: 4px;
+  }
+
+  button {
+    border: 1px solid #3b5066;
+    background: #203042;
+    color: #f8fafc;
+    padding: 4px 6px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.08s, filter 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  button:hover { filter: brightness(1.16); }
+  button:active { transform: scale(0.97); }
+
+  .btn-primary { background: #2563eb; border-color: #3b82f6; flex: 1; }
+  .btn-danger-sm { background: #7f1d1d; border-color: #b91c1c; }
+  .btn-random-area {
+    background: linear-gradient(135deg, #7c3aed, #db2777);
+    border-color: #c084fc;
+    white-space: nowrap;
+    padding: 5px 8px;
+  }
+
+  .group-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+
+  .group-btn {
+    background: #0c141d;
+    border-color: #2b3f54;
+    color: #cbd5e1;
+    padding: 4px 2px;
+    font-size: 9.8px;
+  }
+
+  .group-btn.active {
+    background: linear-gradient(135deg, #d97706, #b45309);
+    border-color: #fbbf24;
+    color: #fff;
+  }
+
+  .biome-info-box {
+    margin-top: 5px;
+    background: rgba(7, 12, 18, 0.88);
+    border-left: 3px solid #38bdf8;
+    border-radius: 5px;
+    padding: 5px 7px;
+    font-size: 10px;
+    line-height: 1.34;
+    color: #cbd5e1;
+  }
+
+  .subbiome-tag {
+    display: inline-block;
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+
+  .roster-wrap {
+    max-height: 122px;
+    overflow-y: auto;
+    border: 1px solid #283a4c;
+    border-radius: 6px;
+    background: #090f16;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 9.8px; }
+  th, td {
+    padding: 3.2px 4px;
+    text-align: left;
+    border-bottom: 1px solid #1a2634;
+    white-space: nowrap;
+  }
+  th {
+    position: sticky;
+    top: 0;
+    background: #172433;
+    color: var(--gold);
+    z-index: 1;
+  }
+
+  .pill-badge {
+    display: inline-block;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 8.8px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .combat-log {
+    background: #090f16;
+    border: 1px solid #283a4c;
+    border-radius: 6px;
+    padding: 5px 7px;
+    height: 62px;
+    overflow-y: auto;
+    font-size: 9.8px;
+    line-height: 1.4;
+    color: #a7f3d0;
+  }
+
+  /* ================= CỘT PHẢI: ĐẤU TRƯỜNG + THANH DƯỚI ================= */
+  .right-column {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #05080c;
+  }
+
+  .top-arena-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 10px;
+    background: #101822;
+    border-bottom: 1px solid var(--border-col);
+    flex-shrink: 0;
+  }
+
+  .status-cluster {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .status-text {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  .info-chip {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    color: #e2e8f0;
+    white-space: nowrap;
+  }
+
+  .mode-tabs { display: flex; gap: 5px; flex-shrink: 0; }
+  .mode-btn { padding: 4px 9px; font-size: 10.5px; background: #0c131b; }
+  .mode-btn.active {
+    background: linear-gradient(135deg, #0284c7, #0369a1);
+    border-color: #38bdf8;
+    color: #fff;
+  }
+
+  /* KHU VỰC ĐẤU TRƯỜNG CHÍNH */
+  .arena-viewport {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+    background: #091310;
+  }
+
+  #canvas2d, #viewport3d {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  #canvas2d { image-rendering: pixelated; }
+  #viewport3d { display: none; cursor: grab; }
+  #viewport3d:active { cursor: grabbing; }
+
+  .arena-hud-overlay {
+    position: absolute;
+    top: 7px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .hud-glass {
+    background: rgba(8, 13, 19, 0.8);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 3.5px 9px;
+    border-radius: 7px;
+    font-size: 10px;
+    color: #f8fafc;
+  }
+
+  .orbit-hint {
+    position: absolute;
+    bottom: 7px;
+    right: 10px;
+    background: rgba(8, 13, 19, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 3.5px 8px;
+    border-radius: 6px;
+    font-size: 9.8px;
+    color: #cbd5e1;
+    z-index: 10;
+    display: none;
+  }
+
+  /* PHẦN 2: 3 NÚT START / STOP / RESET + AI LÀ VỊ VUA KHỦNG LONG? 👑 */
+  .bottom-deck {
+    background: linear-gradient(180deg, #121c27 0%, #0a1017 100%);
+    border-top: 2px solid var(--border-col);
+    padding: 5px 12px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    z-index: 15;
+  }
+
+  .deck-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .btn-start {
+    background: #16a34a;
+    border: 1px solid #4ade80;
+    color: #fff;
+    padding: 5px 22px;
+    font-size: 11.5px;
+    font-weight: 800;
+    border-radius: 7px;
+    box-shadow: 0 2px 10px rgba(22, 163, 74, 0.42);
+  }
+
+  .btn-stop {
+    background: #dc2626;
+    border: 1px solid #f87171;
+    color: #fff;
+    padding: 5px 22px;
+    font-size: 11.5px;
+    font-weight: 800;
+    border-radius: 7px;
+    box-shadow: 0 2px 10px rgba(220, 38, 38, 0.42);
+  }
+
+  .btn-reset {
+    background: #334155;
+    border: 1px solid #64748b;
+    color: #f8fafc;
+    padding: 5px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 7px;
+  }
+
+  .king-banner {
+    background: rgba(7, 11, 17, 0.92);
+    border: 1px solid rgba(255, 211, 106, 0.42);
+    border-radius: 8px;
+    padding: 4px 10px;
+    max-height: 74px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .king-heading {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--gold);
+    text-align: center;
+  }
+
+  .survivor-grid {
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .survivor-tag {
+    background: linear-gradient(135deg, rgba(255, 211, 106, 0.16), rgba(34, 197, 94, 0.16));
+    border: 1px solid rgba(255, 211, 106, 0.55);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 10px;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+</style>
+</head>
+<body>
+
+<div class="desktop-stage" id="desktopStage">
+  <!-- ================= CỘT TRÁI (310PX) ================= -->
+  <aside class="left-sidebar">
+    <div class="brand-header">
+      <h1>🦖 DINOSAUR WAR ARENA</h1>
+      <button type="button" class="audio-btn" id="btnToggleAudio">🔊 Âm thanh: BẬT</button>
+    </div>
+
+    <!-- 1. Nhập tên khủng long -->
+    <div class="card">
+      <div class="card-title">
+        <span>✍️ Nhập tên (mỗi dòng 1 chiến binh)</span>
+        <span id="countBadge" style="color:#4ade80;">12 con</span>
+      </div>
+      <textarea id="dinoNamesInput" placeholder="Nhập mỗi dòng 1 tên khủng long...">King Rex
+Thủy Quái Spino
+Hắc Sừng Carno
+Raptor Bóng Đêm
+Tam Sừng Vương
+Khổng Lồ Brachi
+Giáp Gai Stego
+Thiết Chùy Anky
+Dực Long Ptera
+Chúa Tể Bầu Trời Quetzal
+Thương Long Mosa
+Xà Long Plesio</textarea>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="btnApplyNames">🦖 Tạo đội hình</button>
+        <button type="button" id="btnAdd5">+5 Ngẫu nhiên</button>
+        <button type="button" id="btnSample20">Mẫu 20 con</button>
+        <button type="button" class="btn-danger-sm" id="btnClearNames">Xóa</button>
+      </div>
+    </div>
+
+    <!-- 2. Chọn nhóm 1 -> 5 -->
+    <div class="card">
+      <div class="card-title">
+        <span>🛡️ Chọn nhóm chiến đấu</span>
+        <span id="activeGroupText" style="color:#fbbf24;">Nhóm 1 (Solo)</span>
+      </div>
+      <div class="group-grid" id="groupGrid">
+        <button type="button" class="group-btn active" data-groups="1">Nhóm 1 (Solo)</button>
+        <button type="button" class="group-btn" data-groups="2">Nhóm 2 (2v2)</button>
+        <button type="button" class="group-btn" data-groups="3">Nhóm 3 (3v3)</button>
+        <button type="button" class="group-btn" data-groups="4">Nhóm 4 (4v4)</button>
+        <button type="button" class="group-btn" data-groups="5">Nhóm 5 (5v5)</button>
+      </div>
+    </div>
+
+    <!-- 3. Chọn Area & Sub-Biome có bộ lọc chặt chẽ -->
+    <div class="card">
+      <div class="card-title">
+        <span>🌍 Khu vực & Địa hình (Sub-Biome)</span>
+      </div>
+      <div style="display:flex; gap:5px;">
+        <select id="areaSelect">
+          <option value="nature">🌿 Thiên nhiên</option>
+          <option value="sakura">🌸 Hoa anh đào</option>
+          <option value="arctic">❄️ Bắc cực</option>
+          <option value="volcano">🌋 Núi lửa</option>
+          <option value="desert">🏜️ Sa mạc</option>
+          <option value="swamp">⛈️ Đầm lầy</option>
+        </select>
+        <button type="button" class="btn-random-area" id="btnRandomArea">🎲 Random Area</button>
+      </div>
+      <div class="biome-info-box" id="biomeInfoBox"></div>
+    </div>
+
+    <!-- 4. Bảng chỉ số chiến binh & Kỹ năng AI -->
+    <div class="card" style="flex:1; display:flex; flex-direction:column; min-height:115px;">
+      <div class="card-title">
+        <span>📊 Bảng chiến binh & Kỹ năng (2-3s)</span>
+        <span id="rosterAliveText" style="color:#38bdf8;">12/12 sống</span>
+      </div>
+      <div class="roster-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tên</th>
+              <th>Đội</th>
+              <th>Hệ</th>
+              <th>Loài</th>
+              <th>HP</th>
+              <th>ATK</th>
+              <th>Skill</th>
+            </tr>
+          </thead>
+          <tbody id="rosterTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 5. Nhật ký chiến đấu -->
+    <div class="combat-log" id="combatLog">
+      • Đấu trường sẵn sàng! Nhấn <b>▶ START</b> để kích hoạt âm thanh & bắt đầu trận chiến.
+    </div>
+  </aside>
+
+  <!-- ================= CỘT PHẢI: ĐẤU TRƯỜNG + THANH ĐIỀU KHIỂN DƯỚI ================= -->
+  <section class="right-column">
+    <div class="top-arena-bar">
+      <div class="status-cluster">
+        <span class="status-text" id="matchStatusLabel">● SẴN SÀNG</span>
+        <span class="info-chip" id="aliveDeadChip">🟢 Sống: 12 | 🔴 Bại: 0</span>
+        <span class="info-chip" id="timerChip">⏱️ 00:00</span>
+        <span class="info-chip" id="subBiomeChip">🏝️ Quần đảo san hô</span>
+      </div>
+      <div class="mode-tabs">
+        <button type="button" class="mode-btn active" id="btnMode2D">🎨 Đấu trường 2D Pixel</button>
+        <button type="button" class="mode-btn" id="btnMode3D">🌍 Đấu trường 3D Chân Thực (Xoay 360°)</button>
+      </div>
+    </div>
+
+    <!-- PHẦN 1: KHUNG ĐẤU TRƯỜNG 2D PIXEL / 3D CHÂN THỰC -->
+    <div class="arena-viewport" id="arenaViewport">
+      <canvas id="canvas2d"></canvas>
+      <div id="viewport3d"></div>
+
+      <div class="arena-hud-overlay">
+        <div class="hud-glass" id="weatherHudChip">🌦️ Thời tiết: Mưa nhẹ & Gió biển</div>
+        <div class="hud-glass" id="effectHudChip">✨ Hiệu ứng: Hồi phục +1 HP/s & +8% Tốc chạy</div>
+      </div>
+
+      <div class="orbit-hint" id="orbitHint">
+        🖱️ Kéo chuột / Vuốt để xoay 360° • Cuộn để thu phóng
+      </div>
+    </div>
+
+    <!-- PHẦN 2: 3 NÚT START / STOP / RESET + AI LÀ VỊ VUA KHỦNG LONG? 👑 -->
+    <div class="bottom-deck">
+      <div class="deck-actions">
+        <button type="button" class="btn-start" id="btnStart">▶ START</button>
+        <button type="button" class="btn-stop" id="btnStop">■ STOP</button>
+        <button type="button" class="btn-reset" id="btnReset">↻ RESET</button>
+      </div>
+
+      <div class="king-banner">
+        <div class="king-heading" id="kingHeading">Ai Là Vị Vua Khủng Long? 👑</div>
+        <div class="survivor-grid" id="survivorGrid">
+          <span style="font-size:10px; color:#94a3b8;">Khi chiến tranh kết thúc, toàn bộ khủng long sống sót sẽ được vinh danh tại đây!</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  // =========================================================================
+  // 1. BỘ TỔNG HỢP ÂM THANH WEB AUDIO API (ĐÁNH THƯỜNG, SKILL & CHIẾN THẮNG)
+  // =========================================================================
+  const SoundEngine = {
+    ctx: null,
+    muted: false,
+    lastHitTime: 0,
+
+    unlock() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    },
+
+    toggleMute() {
+      this.unlock();
+      this.muted = !this.muted;
+      return !this.muted;
+    },
+
+    playMelee() {
+      if (this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      if (now - this.lastHitTime < 0.07) return;
+      this.lastHitTime = now;
+
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(175, now);
+      osc.frequency.exponentialRampToValueAtTime(38, now + 0.11);
+
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    },
+
+    playSkill(type) {
+      if (this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime;
+
+      if (type === 'roar' || type === 'armor') {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(145, now);
+        osc.frequency.linearRampToValueAtTime(72, now + 0.22);
+        osc.frequency.exponentialRampToValueAtTime(32, now + 0.48);
+
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.49);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.49);
+      } else if (type === 'fire' || type === 'swoop') {
+        const bufferSize = Math.floor(this.ctx.sampleRate * 0.36);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(type === 'fire' ? 380 : 980, now);
+        filter.frequency.exponentialRampToValueAtTime(type === 'fire' ? 1480 : 260, now + 0.35);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      } else if (type === 'water' || type === 'lightning') {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type === 'lightning' ? 'square' : 'sine';
+        osc.frequency.setValueAtTime(type === 'lightning' ? 560 : 280, now);
+        osc.frequency.exponentialRampToValueAtTime(52, now + 0.34);
+
+        gain.gain.setValueAtTime(0.21, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } else {
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+          gain.gain.setValueAtTime(0.13, now + idx * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.24);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.06);
+          osc.stop(now + idx * 0.06 + 0.25);
+        });
+      }
+    },
+
+    playVictory() {
+      if (this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      [392.0, 493.88, 587.33, 783.99].forEach((freq, i) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + i * 0.11);
+        gain.gain.setValueAtTime(0.18, now + i * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.42);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + i * 0.11);
+        osc.stop(now + i * 0.11 + 0.44);
+      });
+    }
+  };
+
+  // =========================================================================
+  // 2. 12 LOÀI KHỦNG LONG (4 HỆ SINH THÁI) & HỆ THỐNG SKILL TỰ ĐỘNG 2-3 GIÂY
+  // =========================================================================
+  const ECO_BADGES = {
+    'Ăn thịt': '#ef4444',
+    'Ăn cỏ': '#22c55e',
+    'Bay': '#38bdf8',
+    'Dưới nước': '#06b6d4'
+  };
+
+  const SKILLS = [
+    { id: 'roar', name: 'Gầm Chấn Động', sound: 'roar', color: '#f59e0b' },
+    { id: 'fire', name: 'Hơi Thở Dung Nham', sound: 'fire', color: '#ef4444' },
+    { id: 'water', name: 'Sóng Thần Đại Dương', sound: 'water', color: '#06b6d4' },
+    { id: 'swoop', name: 'Không Kích Bổ Nhào', sound: 'swoop', color: '#38bdf8' },
+    { id: 'armor', name: 'Bão Gai Phản Đòn', sound: 'armor', color: '#a3e635' },
+    { id: 'lightning', name: 'Phán Quyết Sấm Sét', sound: 'lightning', color: '#818cf8' },
+    { id: 'heal', name: 'Tái Sinh Cổ Đại', sound: 'heal', color: '#4ade80' }
+  ];
+
+  const SPECIES_LIST = [
+    { name: 'T-Rex', eco: 'Ăn thịt', color: '#d97706', belly: '#fde68a', hp: 170, atk: 24, speed: 1.65, skillId: 'roar' },
+    { name: 'Spinosaurus', eco: 'Ăn thịt', color: '#0284c7', belly: '#bae6fd', hp: 165, atk: 23, speed: 1.72, skillId: 'water' },
+    { name: 'Carnotaurus', eco: 'Ăn thịt', color: '#dc2626', belly: '#fecaca', hp: 145, atk: 22, speed: 1.98, skillId: 'fire' },
+    { name: 'Velociraptor', eco: 'Ăn thịt', color: '#16a34a', belly: '#bbf7d0', hp: 110, atk: 19, speed: 2.38, skillId: 'lightning' },
+
+    { name: 'Triceratops', eco: 'Ăn cỏ', color: '#64748b', belly: '#e2e8f0', hp: 190, atk: 19, speed: 1.45, skillId: 'armor' },
+    { name: 'Brachiosaurus', eco: 'Ăn cỏ', color: '#15803d', belly: '#bbf7d0', hp: 240, atk: 16, speed: 1.24, skillId: 'heal' },
+    { name: 'Stegosaurus', eco: 'Ăn cỏ', color: '#b45309', belly: '#fde68a', hp: 165, atk: 18, speed: 1.42, skillId: 'armor' },
+    { name: 'Ankylosaurus', eco: 'Ăn cỏ', color: '#78350f', belly: '#fed7aa', hp: 210, atk: 18, speed: 1.30, skillId: 'roar' },
+
+    { name: 'Pteranodon', eco: 'Bay', color: '#0ea5e9', belly: '#e0f2fe', hp: 118, atk: 19, speed: 2.45, skillId: 'swoop' },
+    { name: 'Quetzalcoatlus', eco: 'Bay', color: '#7c3aed', belly: '#ddd6fe', hp: 140, atk: 21, speed: 2.25, skillId: 'swoop' },
+
+    { name: 'Mosasaurus', eco: 'Dưới nước', color: '#0f766e', belly: '#99f6e4', hp: 185, atk: 23, speed: 1.85, skillId: 'water' },
+    { name: 'Plesiosaurus', eco: 'Dưới nước', color: '#1d4ed8', belly: '#bfdbfe', hp: 155, atk: 20, speed: 1.95, skillId: 'water' }
+  ];
+
+  const TEAM_PALETTE = [
+    { name: 'Đội Đỏ', color: '#ef4444' },
+    { name: 'Đội Xanh Dương', color: '#3b82f6' },
+    { name: 'Đội Xanh Lá', color: '#22c55e' },
+    { name: 'Đội Vàng', color: '#eab308' },
+    { name: 'Đội Tím', color: '#a855f7' }
+  ];
+
+  // =========================================================================
+  // 3. BỘ LỌC 6 AREA -> 18 SUB-BIOME CHUYÊN BIỆT & THỜI TIẾT ĐA TẦNG
+  // =========================================================================
+  const AREAS_DB = {
+    nature: {
+      name: '🌿 Thiên nhiên',
+      subBiomes: [
+        {
+          id: 'coral_archipelago',
+          name: '🏝️ Quần đảo san hô',
+          desc: 'Bãi cát trắng mịn bao quanh bởi đại dương xanh ngọc, sóng vỗ nhiều lớp, rạn san hô, dừa nghiêng và các hòn đảo phụ ngoài khơi.',
+          waterMode: 'island_ocean',
+          skyTop: '#075985', skyBot: '#38bdf8',
+          landTop: '#fef08a', landMid: '#4ade80', landBot: '#15803d',
+          waterCol: '#0284c7',
+          ground3d: 0x388e4c, sand3d: 0xfde047, water3d: 0x0284c7, sky3d: 0x7dd3fc, fog3d: 0xbae6fd,
+          treeType: 'palm', propType: 'coral_rocks'
+        },
+        {
+          id: 'primeval_jungle',
+          name: '🌳 Rừng rậm nguyên sinh',
+          desc: 'Thung lũng rừng cổ đại tầng tán dày đặc, thác nước trắng xóa đổ xuống hồ xanh ngọc bích cùng dương xỉ khổng lồ.',
+          waterMode: 'waterfall_lagoon',
+          skyTop: '#064e3b', skyBot: '#10b981',
+          landTop: '#22c55e', landMid: '#15803d', landBot: '#14532d',
+          waterCol: '#0ea5e9',
+          ground3d: 0x226836, sand3d: 0x3b7a4a, water3d: 0x0ea5e9, sky3d: 0x6ee7b7, fog3d: 0xa7f3d0,
+          treeType: 'jungle', propType: 'jungle_ferns'
+        },
+        {
+          id: 'grand_highland',
+          name: '⛰️ Cao nguyên đại ngàn',
+          desc: 'Vách đá bậc thang sừng sững, đồng cỏ gợn sóng theo gió và dòng suối trong vắt uốn lượn quanh chân núi.',
+          waterMode: 'river_stream',
+          skyTop: '#1e3a8a', skyBot: '#60a5fa',
+          landTop: '#a3e635', landMid: '#65a30d', landBot: '#365314',
+          waterCol: '#38bdf8',
+          ground3d: 0x5c9134, sand3d: 0x84a94c, water3d: 0x38bdf8, sky3d: 0x93c5fd, fog3d: 0xdbeafe,
+          treeType: 'pine', propType: 'stepped_cliffs'
+        }
+      ],
+      weathers: [
+        { name: '🌦️ Mưa nhẹ & Gió biển', buff: '✨ Hồi +1 HP/s & +8% Tốc chạy', speed: 1.08, atk: 1.0, hpTick: 1.0, windX: 0.9, rain: 65, splash: true, tornado: false },
+        { name: '🌧️ Mưa nặng hạt xối xả', buff: '💧 Mặt đất trơn (-8% Tốc), Thủy hệ +15% Công', speed: 0.92, atk: 1.06, hpTick: 0.4, windX: 2.2, rain: 210, splash: true, tornado: false },
+        { name: '💨 Gió rít cuốn lá bay', buff: '🍃 Cuồng phong (+16% Tốc chạy, +12% Công)', speed: 1.16, atk: 1.12, hpTick: 0, windX: 4.5, rain: 105, splash: false, tornado: false },
+        { name: '🌪️ Lốc xoáy nhiệt đới!', buff: '⚠️ Lốc xoáy cuốn bay & gây sát thương diện rộng!', speed: 1.0, atk: 1.2, hpTick: -0.4, windX: 3.4, rain: 140, splash: true, tornado: true }
+      ]
+    },
+    sakura: {
+      name: '🌸 Hoa anh đào',
+      subBiomes: [
+        {
+          id: 'torii_jade_stream',
+          name: '⛩️ Đền cổ Torii & Suối ngọc',
+          desc: 'Cổng đền Torii đỏ son uy nghi, cầu gỗ cong bắc qua suối ngọc phủ cánh hoa anh đào trôi lững lờ.',
+          waterMode: 'sakura_pond',
+          skyTop: '#4a1d46', skyBot: '#f472b6',
+          landTop: '#fbcfe8', landMid: '#86efac', landBot: '#3f6212',
+          waterCol: '#38bdf8',
+          ground3d: 0x568a55, sand3d: 0xfbcfe8, water3d: 0x38bdf8, sky3d: 0xfbcfe8, fog3d: 0xfce7f3,
+          treeType: 'sakura', propType: 'torii_bridge'
+        },
+        {
+          id: 'sakura_waterfall_valley',
+          name: '🌊 Thung lũng thác anh đào',
+          desc: 'Thác nước đổ xuống giữa rừng anh đào nở rộ, hơi sương hồng phản chiếu ánh nắng xuân.',
+          waterMode: 'waterfall_lagoon',
+          skyTop: '#581c87', skyBot: '#e879f9',
+          landTop: '#f5d0fe', landMid: '#65a30d', landBot: '#365314',
+          waterCol: '#f472b6',
+          ground3d: 0x4b7a4d, sand3d: 0xf5d0fe, water3d: 0xf472b6, sky3d: 0xf5d0fe, fog3d: 0xfae8ff,
+          treeType: 'sakura', propType: 'sakura_lanterns'
+        },
+        {
+          id: 'sunset_lantern_hill',
+          name: '🏮 Đồi đèn lồng hoàng hôn',
+          desc: 'Đồi hoa anh đào dưới ánh hoàng hôn tím hồng, hàng đèn lồng đá phát sáng ấm áp quanh thảm cánh hoa.',
+          waterMode: 'river_stream',
+          skyTop: '#701a75', skyBot: '#fb7185',
+          landTop: '#fecdd3', landMid: '#4ade80', landBot: '#166534',
+          waterCol: '#fb7185',
+          ground3d: 0x487644, sand3d: 0xfecdd3, water3d: 0xf43f5e, sky3d: 0xfecdd3, fog3d: 0xffe4e6,
+          treeType: 'sakura', propType: 'sakura_lanterns'
+        }
+      ],
+      weathers: [
+        { name: '🌸 Gió xuân cánh hoa bay', buff: '💖 Hồi +1.6 HP/s & +12% Tốc đánh', speed: 1.1, atk: 1.08, hpTick: 1.6, windX: 1.1, rain: 85, splash: false, tornado: false },
+        { name: '🌺 Bão cánh hoa xoáy lốc', buff: '🌸 Lốc hoa (+20% Tốc chạy & +18% Công)', speed: 1.2, atk: 1.18, hpTick: 0.8, windX: 3.8, rain: 185, splash: false, tornado: true },
+        { name: '🌙 Mưa phùn sương hồng', buff: '✨ Hồi +2.2 HP/s cho toàn bộ chiến binh', speed: 1.06, atk: 1.1, hpTick: 2.2, windX: 0.8, rain: 120, splash: true, tornado: false }
+      ]
+    },
+    arctic: {
+      name: '❄️ Bắc cực',
+      subBiomes: [
+        {
+          id: 'aurora_iceberg_bay',
+          name: '🧊 Vịnh băng trôi cực quang',
+          desc: 'Dải cực quang xanh tím uốn lượn trên bầu trời đêm, vịnh biển lạnh giá với các tảng băng nổi lấp lánh.',
+          waterMode: 'island_ocean',
+          skyTop: '#020617', skyBot: '#0369a1',
+          landTop: '#f8fafc', landMid: '#bae6fd', landBot: '#7dd3fc',
+          waterCol: '#075985',
+          ground3d: 0xe0f2fe, sand3d: 0xbae6fd, water3d: 0x0369a1, sky3d: 0x0c4a6e, fog3d: 0x7dd3fc,
+          treeType: 'ice', propType: 'ice_crystals'
+        },
+        {
+          id: 'eternal_snow_peak',
+          name: '🏔️ Đỉnh tuyết vĩnh cửu',
+          desc: 'Cao nguyên băng tuyết dày đặc, những ngọn núi tuyết nhọn hoắt và mặt hồ đóng băng phản chiếu ánh sao.',
+          waterMode: 'frozen_lake',
+          skyTop: '#0f172a', skyBot: '#1e3a8a',
+          landTop: '#ffffff', landMid: '#cbd5e1', landBot: '#94a3b8',
+          waterCol: '#38bdf8',
+          ground3d: 0xf8fafc, sand3d: 0xcbd5e1, water3d: 0x38bdf8, sky3d: 0x0f172a, fog3d: 0x93c5fd,
+          treeType: 'ice', propType: 'ice_crystals'
+        },
+        {
+          id: 'crystal_glacier_canyon',
+          name: '💎 Hẻm băng pha lê',
+          desc: 'Những cột băng pha lê xanh biếc sừng sững hai bên dòng sông băng đang tan chảy.',
+          waterMode: 'river_stream',
+          skyTop: '#082f49', skyBot: '#0284c7',
+          landTop: '#e0f2fe', landMid: '#93c5fd', landBot: '#60a5fa',
+          waterCol: '#0284c7',
+          ground3d: 0xdbeafe, sand3d: 0x93c5fd, water3d: 0x0284c7, sky3d: 0x1e3a8a, fog3d: 0xbfdbfe,
+          treeType: 'ice', propType: 'ice_crystals'
+        }
+      ],
+      weathers: [
+        { name: '❄️ Tuyết rơi nhẹ & Cực quang', buff: '🧊 -10% Tốc chạy, loài Ăn cỏ +20% Giáp', speed: 0.90, atk: 1.0, hpTick: -0.3, windX: -1.1, rain: 95, splash: false, tornado: false },
+        { name: '🌨️ Bão tuyết & Mưa đá', buff: '🥶 Tê cóng (-22% Tốc chạy, -1.2 HP/s)', speed: 0.78, atk: 0.95, hpTick: -1.2, windX: -4.1, rain: 210, splash: false, tornado: false },
+        { name: '🥶 Gió rét cắt da & Lốc băng', buff: '❄️ Đóng băng (-28% Tốc chạy & Lốc băng xoáy)', speed: 0.72, atk: 1.05, hpTick: -1.6, windX: -4.6, rain: 165, splash: false, tornado: true }
+      ]
+    },
+    volcano: {
+      name: '🌋 Núi lửa',
+      subBiomes: [
+        {
+          id: 'lava_crater_core',
+          name: '🌋 Miệng núi lửa dung nham',
+          desc: 'Chảo lửa khổng lồ với sông nham thạch nứt phát sáng đỏ rực, cột khói đen bốc cao và nham bắn lên liên tục.',
+          waterMode: 'lava_river',
+          skyTop: '#1c0705', skyBot: '#7f1d1d',
+          landTop: '#451a14', landMid: '#29100d', landBot: '#170806',
+          waterCol: '#ff5722',
+          ground3d: 0x291210, sand3d: 0x451a14, water3d: 0xff5722, sky3d: 0x3b0d08, fog3d: 0x7f1d1d,
+          treeType: 'volcanic_rock', propType: 'volcano_cone'
+        },
+        {
+          id: 'ash_wasteland',
+          name: '🌫️ Vùng đất tro tàn',
+          desc: 'Cánh đồng tro xám bạc âm ỉ than hồng, các khe nứt địa chất rực sáng cam dưới mặt đất.',
+          waterMode: 'lava_river',
+          skyTop: '#18181b', skyBot: '#57534e',
+          landTop: '#57534e', landMid: '#292524', landBot: '#1c1917',
+          waterCol: '#ea580c',
+          ground3d: 0x3f3b38, sand3d: 0x57534e, water3d: 0xea580c, sky3d: 0x292524, fog3d: 0x57534e,
+          treeType: 'volcanic_rock', propType: 'volcano_cone'
+        },
+        {
+          id: 'basalt_gorge',
+          name: '🔥 Hẻm núi đá bazan',
+          desc: 'Biển macma sôi sục bao quanh các hòn đảo đá bazan đen sẫm, tia lửa bắn tung tóe khắp nơi.',
+          waterMode: 'island_ocean',
+          skyTop: '#2a0804', skyBot: '#9a3412',
+          landTop: '#7c2d12', landMid: '#431407', landBot: '#1f0803',
+          waterCol: '#ff4500',
+          ground3d: 0x3b1308, sand3d: 0x7c2d12, water3d: 0xff4500, sky3d: 0x431407, fog3d: 0x9a3412,
+          treeType: 'volcanic_rock', propType: 'volcano_cone'
+        }
+      ],
+      weathers: [
+        { name: '🌫️ Tro bụi núi lửa âm ỉ', buff: '🔥 Cuồng nộ (+16% Công, bỏng -0.7 HP/s)', speed: 1.05, atk: 1.16, hpTick: -0.7, windX: 0.9, rain: 80, splash: false, tornado: false },
+        { name: '🔥 Gió nóng rát cuồng nộ', buff: '💥 +26% Sát thương, thiêu đốt -1.3 HP/s', speed: 1.12, atk: 1.26, hpTick: -1.3, windX: 2.9, rain: 130, splash: false, tornado: false },
+        { name: '🌋 Núi lửa phun trào dữ dội!', buff: '☄️ Đá lửa rơi có bóng báo & +38% Công!', speed: 1.08, atk: 1.38, hpTick: -2.0, windX: 2.1, rain: 190, splash: false, tornado: false }
+      ]
+    },
+    desert: {
+      name: '🏜️ Sa mạc',
+      subBiomes: [
+        {
+          id: 'pyramid_sphinx_oasis',
+          name: '🏜️ Ốc đảo Kim tự tháp',
+          desc: 'Những kim tự tháp vĩ đại cùng tượng Nhân Sư uy nghi bên hồ nước xanh ngọc và rặng cọ sa mạc.',
+          waterMode: 'oasis_pool',
+          skyTop: '#78350f', skyBot: '#f59e0b',
+          landTop: '#fde047', landMid: '#eab308', landBot: '#ca8a04',
+          waterCol: '#0ea5e9',
+          ground3d: 0xe0a848, sand3d: 0xfde047, water3d: 0x0ea5e9, sky3d: 0xfde68a, fog3d: 0xfcd34d,
+          treeType: 'palm', propType: 'pyramid_sphinx'
+        },
+        {
+          id: 'storm_sand_dunes',
+          name: '🌪️ Cồn cát bão tố',
+          desc: 'Biển cồn cát vàng óng nhấp nhô vô tận dưới ánh mặt trời rực lửa và những cơn lốc cát xoáy.',
+          waterMode: 'none',
+          skyTop: '#92400e', skyBot: '#fbbf24',
+          landTop: '#fef08a', landMid: '#d97706', landBot: '#b45309',
+          waterCol: '#0ea5e9',
+          ground3d: 0xd99b38, sand3d: 0xfef08a, water3d: 0x0ea5e9, sky3d: 0xfef08a, fog3d: 0xf59e0b,
+          treeType: 'cactus', propType: 'sand_dunes'
+        },
+        {
+          id: 'red_rock_canyon',
+          name: '🪨 Hẻm núi đá đỏ',
+          desc: 'Hẻm núi đá sa thạch đỏ rực kỳ vĩ với dòng suối cạn uốn quanh các vách đá bậc thang.',
+          waterMode: 'river_stream',
+          skyTop: '#7c2d12', skyBot: '#fb923c',
+          landTop: '#fdba74', landMid: '#ea580c', landBot: '#9a3412',
+          waterCol: '#0284c7',
+          ground3d: 0xc2592b, sand3d: 0xfdba74, water3d: 0x0284c7, sky3d: 0xfed7aa, fog3d: 0xfb923c,
+          treeType: 'cactus', propType: 'stepped_cliffs'
+        }
+      ],
+      weathers: [
+        { name: '☀️ Nắng cháy thiêu đốt', buff: '🏜️ Mất nước (-0.6 HP/s), loài Bay & Tốc độ +20% chạy', speed: 0.96, atk: 1.08, hpTick: -0.6, windX: 1.4, rain: 55, splash: false, tornado: false },
+        { name: '💨 Gió sa mạc cuốn cát', buff: '🌪️ Cát bay (-10% Tốc chạy, +12% Công)', speed: 0.90, atk: 1.12, hpTick: -1.0, windX: 4.1, rain: 145, splash: false, tornado: false },
+        { name: '🌪️ Bão cát mù trời & Lốc cát', buff: '⚠️ Bão cát (-18% Tốc chạy & Lốc cát xoáy)', speed: 0.82, atk: 1.16, hpTick: -1.4, windX: 5.0, rain: 205, splash: false, tornado: true }
+      ]
+    },
+    swamp: {
+      name: '⛈️ Đầm lầy',
+      subBiomes: [
+        {
+          id: 'ancient_mangrove',
+          name: '🍄 Rừng đước cổ thụ',
+          desc: 'Rừng đước rễ chùm chằng chịt, nấm phát quang xanh ngọc, đom đóm ma trơi và làn sương mù bảng lảng.',
+          waterMode: 'swamp_marsh',
+          skyTop: '#042f2e', skyBot: '#115e59',
+          landTop: '#134e4a', landMid: '#0f766e', landBot: '#042f2e',
+          waterCol: '#2dd4bf',
+          ground3d: 0x1b433a, sand3d: 0x2d6a5e, water3d: 0x14b8a6, sky3d: 0x0f2926, fog3d: 0x134e4a,
+          treeType: 'swamp', propType: 'glow_mushrooms'
+        },
+        {
+          id: 'thunder_swamp',
+          name: '⚡ Đầm lầy sấm sét',
+          desc: 'Vùng đầm lầy u tối dưới bầu trời mây đen vần vũ, tia sét liên tục giáng thẳng xuống mặt nước.',
+          waterMode: 'swamp_marsh',
+          skyTop: '#090d16', skyBot: '#1e293b',
+          landTop: '#1e3a34', landMid: '#142925', landBot: '#0b1715',
+          waterCol: '#0d9488',
+          ground3d: 0x172b27, sand3d: 0x264640, water3d: 0x0d9488, sky3d: 0x0f172a, fog3d: 0x1e293b,
+          treeType: 'swamp', propType: 'glow_mushrooms'
+        },
+        {
+          id: 'paleo_mist_lake',
+          name: '🌫️ Hồ cổ sinh sương mù',
+          desc: 'Mặt hồ nguyên thủy rộng lớn bao phủ làn sương mù dày đặc bao quanh các gò đất rêu phong.',
+          waterMode: 'island_ocean',
+          skyTop: '#0f172a', skyBot: '#334155',
+          landTop: '#365314', landMid: '#1a2e05', landBot: '#0f1c03',
+          waterCol: '#0f766e',
+          ground3d: 0x233b1d, sand3d: 0x3f6212, water3d: 0x0f766e, sky3d: 0x1e293b, fog3d: 0x475569,
+          treeType: 'swamp', propType: 'glow_mushrooms'
+        }
+      ],
+      weathers: [
+        { name: '🌫️ Sương mù ma trơi', buff: '☠️ Khí độc nhẹ (-0.3 HP/s), Dưới nước +18% Công', speed: 0.96, atk: 1.06, hpTick: -0.3, windX: -0.7, rain: 70, splash: false, tornado: false },
+        { name: '🌧️ Mưa giông nặng hạt & Gió rít', buff: '⚡ Tích điện (+16% Công, +8% Tốc chạy)', speed: 1.08, atk: 1.16, hpTick: -0.6, windX: -3.5, rain: 185, splash: true, tornado: false },
+        { name: '⚡ Bão sấm sét liên hoàn!', buff: '🌩️ Sét đánh trực tiếp & +28% Sát thương!', speed: 1.18, atk: 1.28, hpTick: -1.0, windX: -4.1, rain: 215, splash: true, tornado: false }
+      ]
+    }
+  };
+
+  // =========================================================================
+  // 4. TRẠNG THÁI CHƯƠNG TRÌNH
+  // =========================================================================
+  const canvas2d = document.getElementById('canvas2d');
+  const ctx = canvas2d.getContext('2d');
+  let W = 900, H = 520;
+
+  let dinos = [];
+  let particles = [];
+  let floatingTexts = [];
+  let shockwaves = [];
+  let beamEffects = [];
+  let weatherDrops = [];
+  let rainSplashes = [];
+  let lightningBolts = [];
+  let volcanoMeteors = [];
+  let tornadoObj = { active: false, x: 350, y: 260, vx: 1.9, vy: 1.2, phase: 0 };
+
+  let groupCount = 1;
+  let currentAreaKey = 'nature';
+  let currentSubBiome = AREAS_DB.nature.subBiomes[0];
+  let weatherIdx = 0;
+  let viewMode = '2d';
+  let running = false;
+  let ended = false;
+  let frame = 0;
+  let seconds = 0;
+  let lastTime = 0;
+  let rafId = 0;
+  let screenShake = 0;
+  let lightningFlash = 0;
+
+  const $ = (id) => document.getElementById(id);
+  const rand = (a, b) => Math.random() * (b - a) + a;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const isPortrait = () => window.matchMedia('(orientation: portrait)').matches;
+
+  // =========================================================================
+  // 5. CO GIÃN KHUNG ĐẤU TRƯỜNG (2D & 3D)
+  // =========================================================================
+  function resizeViewport() {
+    const vp = $('arenaViewport');
+    if (!vp) return;
+    W = Math.max(360, vp.clientWidth);
+    H = Math.max(200, vp.clientHeight);
+
+    canvas2d.width = W;
+    canvas2d.height = H;
+
+    const minY = Math.max(85, Math.floor(H * 0.25));
+    for (let d of dinos) {
+      d.x = Math.max(32, Math.min(W - 32, d.x));
+      d.y = Math.max(minY, Math.min(H - 28, d.y));
+    }
+
+    if (renderer3D && camera3D) {
+      camera3D.aspect = W / H;
+      camera3D.updateProjectionMatrix();
+      renderer3D.setSize(W, H, false);
+    }
+
+    if (!running) {
+      draw2D();
+      if (viewMode === '3d') render3D();
+    }
+  }
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => resizeViewport()).observe($('arenaViewport'));
+  }
+  window.addEventListener('resize', () => setTimeout(resizeViewport, 60));
+  window.addEventListener('orientationchange', () => setTimeout(resizeViewport, 120));
+
+  // =========================================================================
+  // 6. TẠO ĐỘI HÌNH KHỦNG LONG & BẢNG CHỈ SỐ
+  // =========================================================================
+  function getNamesFromInput() {
+    return $('dinoNamesInput').value
+      .split(/[\n,]+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
+  }
+
+  function refreshCountBadge() {
+    $('countBadge').textContent = `${getNamesFromInput().length} con`;
+  }
+
+  function createDinosaurRoster() {
+    running = false;
+    ended = false;
+    cancelAnimationFrame(rafId);
+
+    let names = getNamesFromInput();
+    if (names.length === 0) {
+      names = ['King Rex', 'Thủy Quái Spino', 'Dực Long Ptera', 'Thương Long Mosa'];
+      $('dinoNamesInput').value = names.join('\n');
+    }
+
+    dinos = [];
+    particles = [];
+    floatingTexts = [];
+    shockwaves = [];
+    beamEffects = [];
+    rainSplashes = [];
+    lightningBolts = [];
+    volcanoMeteors = [];
+    seconds = 0;
+    frame = 0;
+
+    const minY = Math.max(90, Math.floor(H * 0.27));
+
+    names.forEach((name, idx) => {
+      const sp = SPECIES_LIST[idx % SPECIES_LIST.length];
+      const skill = SKILLS.find((s) => s.id === sp.skillId) || pick(SKILLS);
+      const teamIdx = groupCount === 1 ? -1 : idx % groupCount;
+      const teamObj = teamIdx >= 0 ? TEAM_PALETTE[teamIdx] : null;
+      const scaleStat = rand(0.95, 1.08);
+      const maxHp = Math.round(sp.hp * scaleStat);
+      const atk = Math.round(sp.atk * scaleStat);
+
+      let spawnX = rand(48, Math.max(120, W - 48));
+      let spawnY = rand(minY, Math.max(minY + 40, H - 30));
+      if (sp.eco === 'Dưới nước' && currentSubBiome.waterMode === 'island_ocean') {
+        spawnX = Math.random() < 0.5 ? rand(35, W * 0.22) : rand(W * 0.78, W - 35);
+      }
+
+      dinos.push({
+        id: idx,
+        name,
+        eco: sp.eco,
+        species: sp.name,
+        color: sp.color,
+        belly: sp.belly,
+        skill,
+        teamIdx,
+        teamName: teamObj ? teamObj.name : 'Solo Tự Do',
+        teamColor: teamObj ? teamObj.color : sp.color,
+        maxHp,
+        hp: maxHp,
+        atk,
+        baseSpeed: sp.speed,
+        x: spawnX,
+        y: spawnY,
+        vx: rand(-1.3, 1.3),
+        vy: rand(-1.3, 1.3),
+        angle: rand(0, Math.PI * 2),
+        animPhase: rand(0, Math.PI * 2),
+        altitude: sp.eco === 'Bay' ? 24 : 0,
+        biteAnim: 0,
+        hitFlash: 0,
+        shieldTimer: 0,
+        atkCooldown: rand(10, 32),
+        skillTimer: rand(2.0, 3.0),
+        kills: 0,
+        alive: true
+      });
+    });
+
+    tornadoObj.x = W * 0.5;
+    tornadoObj.y = H * 0.56;
+
+    initWeatherParticles();
+    rebuild3DDinosaurs();
+    renderRosterTable();
+    updateTopCounters();
+    resetKingBanner();
+    $('matchStatusLabel').textContent = '● SẴN SÀNG';
+
+    logEvent(`Đã tạo ${dinos.length} chiến binh (${groupCount === 1 ? 'Solo' : groupCount + ' nhóm'}) tại <b>${currentSubBiome.name}</b>.`);
+    draw2D();
+    if (viewMode === '3d') render3D();
+  }
+
+  function renderRosterTable() {
+    const alive = dinos.filter((d) => d.alive).length;
+    $('rosterAliveText').textContent = `${alive}/${dinos.length} sống`;
+    $('rosterTbody').innerHTML = dinos
+      .map(
+        (d) => `
+      <tr style="${d.alive ? '' : 'opacity:0.4;'}">
+        <td><b>${esc(d.name)}</b></td>
+        <td><span class="pill-badge" style="background:${d.teamColor}">${d.teamIdx >= 0 ? 'Đ' + (d.teamIdx + 1) : 'Solo'}</span></td>
+        <td><span class="pill-badge" style="background:${ECO_BADGES[d.eco]}">${d.eco}</span></td>
+        <td>${d.species}</td>
+        <td style="color:#86efac">${Math.ceil(d.hp)}</td>
+        <td style="color:#fca5a5">${d.atk}</td>
+        <td style="color:#fde047">${d.skill.name}</td>
+      </tr>
+    `
+      )
+      .join('');
+  }
+
+  function resetKingBanner() {
+    $('kingHeading').textContent = 'Ai Là Vị Vua Khủng Long? 👑';
+    $('survivorGrid').innerHTML =
+      '<span style="font-size:10px; color:#94a3b8;">Khi chiến tranh kết thúc, toàn bộ khủng long sống sót sẽ được vinh danh tại đây!</span>';
+  }
+
+  function populateSurvivorsBanner(isManualStop) {
+    const survivors = dinos
+      .filter((d) => d.alive)
+      .sort((a, b) => b.hp - a.hp || b.kills - a.kills);
+
+    if (survivors.length === 0) {
+      $('kingHeading').textContent = 'Ai Là Vị Vua Khủng Long? 👑 — Không còn ai sống sót!';
+      $('survivorGrid').innerHTML =
+        '<span class="survivor-tag" style="border-color:#ef4444;">☠️ Toàn bộ đấu trường đã gục ngã</span>';
+      return;
+    }
+
+    const kingNames = survivors.map((s) => s.name).join(', ');
+    $('kingHeading').textContent = isManualStop
+      ? `Ai Là Vị Vua Khủng Long? 👑 — Đã dừng (${survivors.length} sống sót)`
+      : `👑 VỊ VUA KHỦNG LONG: ${kingNames.toUpperCase()}!`;
+
+    $('survivorGrid').innerHTML = survivors
+      .map(
+        (d, idx) => `
+      <div class="survivor-tag">
+        <span>${idx === 0 ? '👑' : '🦖'} <b>${esc(d.name)}</b></span>
+        <span class="pill-badge" style="background:${d.teamColor}">${esc(d.teamName)}</span>
+        <span style="color:#cbd5e1;">${d.species} (${d.eco})</span>
+        <span style="color:#4ade80;">❤️${Math.ceil(d.hp)}/${d.maxHp}</span>
+        <span style="color:#fca5a5;">⚔️${d.atk}</span>
+        <span style="color:#fde047;">💀${d.kills}</span>
+      </div>
+    `
+      )
+      .join('');
+  }
+
+  function esc(str) {
+    return str.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function logEvent(html) {
+    const box = $('combatLog');
+    box.innerHTML = `• ${html}<br>` + box.innerHTML;
+  }
+
+  // =========================================================================
+  // 7. BỘ LỌC AREA -> SUB-BIOME & THỜI TIẾT ĐA TẦNG
+  // =========================================================================
+  function applyAreaFilter(areaKey, forceDifferentSub = false) {
+    currentAreaKey = areaKey;
+    $('areaSelect').value = areaKey;
+    const areaObj = AREAS_DB[areaKey];
+
+    let pool = areaObj.subBiomes;
+    if (forceDifferentSub && pool.length > 1) {
+      pool = pool.filter((sb) => sb.id !== currentSubBiome.id);
+    }
+    currentSubBiome = pick(pool);
+    weatherIdx = 0;
+
+    $('subBiomeChip').textContent = currentSubBiome.name;
+    $('biomeInfoBox').innerHTML = `
+      <div class="subbiome-tag">${areaObj.name} ➔ ${currentSubBiome.name}</div>
+      <div>${currentSubBiome.desc}</div>
+    `;
+
+    updateWeatherHUD();
+    initWeatherParticles();
+    rebuild3DEnvironment();
+
+    if (!running) {
+      draw2D();
+      if (viewMode === '3d') render3D();
+    }
+  }
+
+  function getActiveWeather() {
+    const list = AREAS_DB[currentAreaKey].weathers;
+    return list[weatherIdx % list.length];
+  }
+
+  function updateWeatherHUD() {
+    const w = getActiveWeather();
+    $('weatherHudChip').textContent = `Thời tiết: ${w.name}`;
+    $('effectHudChip').textContent = w.buff;
+    tornadoObj.active = Boolean(w.tornado);
+  }
+
+  function initWeatherParticles() {
+    weatherDrops = [];
+    for (let i = 0; i < 230; i++) {
+      weatherDrops.push({
+        x: rand(0, W),
+        y: rand(0, H),
+        len: rand(9, 19),
+        speed: rand(3.6, 8.8),
+        size: rand(2, 4.5),
+        phase: rand(0, Math.PI * 2)
+      });
+    }
+  }
+
+  function stepWeather(dt) {
+    const areaObj = AREAS_DB[currentAreaKey];
+    const w = getActiveWeather();
+
+    if (running && frame > 0 && frame % 540 === 0) {
+      weatherIdx = (weatherIdx + 1) % areaObj.weathers.length;
+      updateWeatherHUD();
+      logEvent(`🌦️ Thời tiết biến đổi: <b>${getActiveWeather().name}</b>!`);
+    }
+
+    const activeCount = Math.min(weatherDrops.length, w.rain);
+    const minY = Math.max(85, Math.floor(H * 0.25));
+
+    for (let i = 0; i < activeCount; i++) {
+      const p = weatherDrops[i];
+      p.phase += 0.06 * dt;
+
+      if (currentAreaKey === 'volcano') {
+        p.x += (w.windX * 0.45 + Math.sin(p.phase) * 0.8) * dt;
+        p.y -= p.speed * 0.45 * dt;
+      } else if (currentAreaKey === 'sakura') {
+        p.x += (w.windX + Math.sin(p.phase) * 1.5) * dt;
+        p.y += p.speed * 0.36 * dt;
+      } else if (currentAreaKey === 'desert') {
+        p.x += w.windX * 1.5 * dt;
+        p.y += Math.sin(p.phase) * 0.9 * dt;
+      } else {
+        p.x += w.windX * 1.25 * dt;
+        p.y += p.speed * (w.rain > 130 ? 1.55 : 0.92) * dt;
+      }
+
+      if (p.x > W) p.x = 0;
+      if (p.x < 0) p.x = W;
+      if (p.y > H) {
+        if (w.splash && rainSplashes.length < 45 && Math.random() < 0.35) {
+          rainSplashes.push({ x: p.x, y: rand(minY + 10, H - 8), r: 1, maxR: rand(5, 9), alpha: 0.85 });
+        }
+        p.y = 0;
+      }
+      if (p.y < 0) p.y = H;
+    }
+
+    for (let i = rainSplashes.length - 1; i >= 0; i--) {
+      const sp = rainSplashes[i];
+      sp.r += 0.38 * dt;
+      sp.alpha -= 0.05 * dt;
+      if (sp.alpha <= 0 || sp.r >= sp.maxR) rainSplashes.splice(i, 1);
+    }
+
+    if (tornadoObj.active) {
+      tornadoObj.phase += 0.16 * dt;
+      tornadoObj.x += tornadoObj.vx * dt;
+      tornadoObj.y += tornadoObj.vy * dt;
+      if (tornadoObj.x < 65 || tornadoObj.x > W - 65) tornadoObj.vx *= -1;
+      if (tornadoObj.y < minY + 10 || tornadoObj.y > H - 45) tornadoObj.vy *= -1;
+
+      if (running) {
+        for (let d of dinos) {
+          if (!d.alive) continue;
+          const dist = Math.hypot(d.x - tornadoObj.x, d.y - tornadoObj.y);
+          if (dist < 82) {
+            const ang = Math.atan2(d.y - tornadoObj.y, d.x - tornadoObj.x) + 1.25;
+            d.vx += Math.cos(ang) * 0.5 * dt;
+            d.vy += Math.sin(ang) * 0.5 * dt;
+            if (frame % 30 === 0) {
+              const dmg = Math.round(rand(4, 9));
+              applyDamage(d, dmg, null, `🌪️ -${dmg}`, '#e2e8f0');
+            }
+          }
+        }
+      }
+    }
+
+    if (running && frame % 60 === 0) {
+      const living = dinos.filter((d) => d.alive);
+      for (let d of living) {
+        let tick = w.hpTick;
+        if (currentAreaKey === 'arctic' && d.eco === 'Ăn cỏ') tick = 0.5;
+        if (tick > 0 && d.hp < d.maxHp) {
+          d.hp = Math.min(d.maxHp, d.hp + tick);
+        } else if (tick < 0) {
+          d.hp += tick;
+          if (d.hp <= 0) {
+            d.hp = 0;
+            d.alive = false;
+            spawnParticles(d.x, d.y, d.teamColor, 14);
+            logEvent(`☠️ <b>${esc(d.name)}</b> gục ngã vì thời tiết khắc nghiệt!`);
+          }
+        }
+      }
+
+      if (currentAreaKey === 'volcano' && living.length > 0 && (weatherIdx === 2 || Math.random() < 0.45)) {
+        const tgt = pick(living);
+        volcanoMeteors.push({ x: tgt.x + rand(-70, 70), y: 10, tx: tgt.x, ty: tgt.y, progress: 0 });
+      }
+
+      if (currentAreaKey === 'swamp' && living.length > 0 && (weatherIdx === 2 || Math.random() < 0.48)) {
+        const victim = pick(living);
+        const dmg = Math.round(rand(15, 24));
+        lightningFlash = 9;
+        screenShake = 8;
+        SoundEngine.playSkill('lightning');
+
+        const pts = [{ x: victim.x + rand(-35, 35), y: 0 }];
+        for (let s = 1; s < 6; s++) pts.push({ x: victim.x + rand(-25, 25), y: (victim.y / 6) * s });
+        pts.push({ x: victim.x, y: victim.y });
+        lightningBolts.push({ pts, life: 14 });
+        shockwaves.push({ x: victim.x, y: victim.y, r: 6, maxR: 64, color: '#38bdf8', alpha: 1 });
+        applyDamage(victim, dmg, null, `⚡ -${dmg}`, '#7dd3fc');
+      }
+    }
+
+    for (let i = volcanoMeteors.length - 1; i >= 0; i--) {
+      const m = volcanoMeteors[i];
+      m.progress += 0.052 * dt;
+      const cx = m.x + (m.tx - m.x) * m.progress;
+      const cy = m.y + (m.ty - m.y) * m.progress;
+      spawnParticles(cx, cy, '#fb923c', 1);
+
+      if (m.progress >= 1) {
+        screenShake = 10;
+        SoundEngine.playSkill('fire');
+        shockwaves.push({ x: m.tx, y: m.ty, r: 6, maxR: 66, color: '#ff5722', alpha: 1 });
+        spawnParticles(m.tx, m.ty, '#ff5722', 18);
+
+        for (let d of dinos) {
+          if (!d.alive) continue;
+          if (Math.hypot(d.x - m.tx, d.y - m.ty) < 62) {
+            const mdmg = Math.round(rand(14, 22));
+            applyDamage(d, mdmg, null, `🌋 -${mdmg}`, '#ff8a65');
+          }
+        }
+        volcanoMeteors.splice(i, 1);
+      }
+    }
+
+    for (let i = lightningBolts.length - 1; i >= 0; i--) {
+      lightningBolts[i].life -= dt;
+      if (lightningBolts[i].life <= 0) lightningBolts.splice(i, 1);
+    }
+
+    if (screenShake > 0) screenShake -= dt;
+    if (lightningFlash > 0) lightningFlash -= dt;
+  }
+
+  // =========================================================================
+  // 8. LOGIC CHIẾN ĐẤU + TỰ ĐỘNG TUNG KỸ NĂNG MỖI 2.0 - 3.0 GIÂY
+  // =========================================================================
+  function isEnemy(a, b) {
+    if (a.id === b.id) return false;
+    if (groupCount === 1) return true;
+    return a.teamIdx !== b.teamIdx;
+  }
+
+  function checkMatchEnded() {
+    const living = dinos.filter((d) => d.alive);
+    if (living.length <= 1) return true;
+    if (groupCount > 1) {
+      const teams = new Set(living.map((d) => d.teamIdx));
+      if (teams.size <= 1) return true;
+    }
+    return false;
+  }
+
+  function applyDamage(target, amount, attacker, labelText, textColor) {
+    if (!target.alive) return;
+    if (target.shieldTimer > 0) {
+      amount = Math.max(1, Math.round(amount * 0.55));
+      if (attacker && attacker.alive) {
+        const reflect = Math.max(2, Math.round(amount * 0.35));
+        attacker.hp = Math.max(1, attacker.hp - reflect);
+        floatingTexts.push({ x: attacker.x, y: attacker.y - 26, text: `🛡️ -${reflect}`, color: '#a3e635', life: 30 });
+      }
+    }
+
+    target.hp -= amount;
+    target.hitFlash = 8;
+    floatingTexts.push({
+      x: target.x + rand(-8, 8),
+      y: target.y - 26,
+      text: labelText || `-${amount}`,
+      color: textColor || '#ff8787',
+      life: 36
+    });
+
+    if (target.hp <= 0) {
+      target.hp = 0;
+      target.alive = false;
+      shockwaves.push({ x: target.x, y: target.y, r: 5, maxR: 52, color: attacker ? attacker.teamColor : '#ef4444', alpha: 1 });
+      spawnParticles(target.x, target.y, attacker ? attacker.teamColor : '#ef4444', 18);
+      if (attacker) {
+        attacker.kills++;
+        logEvent(`⚔️ <b>${esc(attacker.name)}</b> (${attacker.species}) đã hạ gục <b>${esc(target.name)}</b>!`);
+      } else {
+        logEvent(`☠️ <b>${esc(target.name)}</b> đã bị loại khỏi đấu trường!`);
+      }
+    }
+  }
+
+  function triggerDinoSkill(caster, primaryTarget, living) {
+    const sk = caster.skill;
+    SoundEngine.playSkill(sk.sound);
+    caster.biteAnim = 15;
+
+    floatingTexts.push({
+      x: caster.x,
+      y: caster.y - 40,
+      text: `✨ ${sk.name}!`,
+      color: sk.color,
+      life: 44
+    });
+
+    if (sk.id === 'heal') {
+      const healAmt = Math.round(caster.maxHp * 0.18);
+      caster.hp = Math.min(caster.maxHp, caster.hp + healAmt);
+      shockwaves.push({ x: caster.x, y: caster.y, r: 5, maxR: 54, color: '#4ade80', alpha: 1 });
+      spawnParticles(caster.x, caster.y, '#4ade80', 14);
+      floatingTexts.push({ x: caster.x, y: caster.y - 22, text: `+${healAmt} HP`, color: '#4ade80', life: 34 });
+      return;
+    }
+
+    if (sk.id === 'armor') {
+      caster.shieldTimer = 2.4;
+      shockwaves.push({ x: caster.x, y: caster.y, r: 6, maxR: 50, color: '#a3e635', alpha: 1 });
+      spawnParticles(caster.x, caster.y, '#a3e635', 14);
+      return;
+    }
+
+    if (sk.id === 'lightning' && primaryTarget) {
+      beamEffects.push({ x1: caster.x, y1: caster.y - 8, x2: primaryTarget.x, y2: primaryTarget.y - 8, color: '#818cf8', life: 12 });
+      spawnParticles(primaryTarget.x, primaryTarget.y, '#818cf8', 14);
+      const dmg = Math.round(caster.atk * 1.4);
+      applyDamage(primaryTarget, dmg, caster, `⚡ -${dmg}`, '#a5b4fc');
+      return;
+    }
+
+    if (sk.id === 'swoop' && primaryTarget) {
+      const dx = primaryTarget.x - caster.x;
+      const dy = primaryTarget.y - caster.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      beamEffects.push({ x1: caster.x, y1: caster.y - 12, x2: primaryTarget.x, y2: primaryTarget.y - 6, color: '#38bdf8', life: 12 });
+      caster.x += (dx / dist) * Math.min(dist * 0.65, 95);
+      caster.y += (dy / dist) * Math.min(dist * 0.65, 95);
+      shockwaves.push({ x: caster.x, y: caster.y, r: 6, maxR: 58, color: '#38bdf8', alpha: 1 });
+      spawnParticles(caster.x, caster.y, '#38bdf8', 16);
+      const dmg = Math.round(caster.atk * 1.48);
+      applyDamage(primaryTarget, dmg, caster, `🦅 -${dmg}`, '#7dd3fc');
+      return;
+    }
+
+    // Kỹ năng diện rộng: roar, fire, water
+    const radius = sk.id === 'roar' ? 92 : 82;
+    shockwaves.push({ x: caster.x, y: caster.y, r: 8, maxR: radius, color: sk.color, alpha: 1 });
+    spawnParticles(caster.x, caster.y, sk.color, 20);
+
+    for (let o of living) {
+      if (!isEnemy(caster, o)) continue;
+      const dist = Math.hypot(o.x - caster.x, o.y - caster.y);
+      if (dist <= radius) {
+        if (sk.id === 'fire' || sk.id === 'water') {
+          beamEffects.push({ x1: caster.x, y1: caster.y - 8, x2: o.x, y2: o.y - 6, color: sk.color, life: 12 });
+        }
+        const dmg = Math.round(caster.atk * rand(0.95, 1.32));
+        const ang = Math.atan2(o.y - caster.y, o.x - caster.x);
+        o.vx += Math.cos(ang) * 2.5;
+        o.vy += Math.sin(ang) * 2.5;
+        applyDamage(o, dmg, caster, `💥 -${dmg}`, sk.color);
+      }
+    }
+  }
+
+  function stepCombat(dt) {
+    const w = getActiveWeather();
+    const living = dinos.filter((d) => d.alive);
+    const minY = Math.max(90, Math.floor(H * 0.27));
+    const secDelta = dt / 60;
+
+    for (let d of living) {
+      if (d.hitFlash > 0) d.hitFlash -= dt;
+      if (d.biteAnim > 0) d.biteAnim -= dt;
+      if (d.shieldTimer > 0) d.shieldTimer -= secDelta;
+
+      let target = null;
+      let bestDist = Infinity;
+      for (let o of living) {
+        if (!isEnemy(d, o)) continue;
+        const dist = Math.hypot(o.x - d.x, o.y - d.y);
+        if (dist < bestDist) {
+          bestDist = dist;
+          target = o;
+        }
+      }
+
+      d.skillTimer -= secDelta;
+      if (d.skillTimer <= 0 && target) {
+        d.skillTimer = rand(2.0, 3.0);
+        triggerDinoSkill(d, target, living);
+      }
+
+      let spdMult = w.speed;
+      if (currentAreaKey === 'desert' && (d.eco === 'Bay' || d.baseSpeed > 2.1)) spdMult *= 1.18;
+
+      if (!target) {
+        d.vx += rand(-0.08, 0.08) * dt;
+        d.vy += rand(-0.08, 0.08) * dt;
+      } else {
+        const dx = target.x - d.x;
+        const dy = target.y - d.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        d.angle = Math.atan2(dy, dx);
+
+        if (dist > 36) {
+          d.vx += (dx / dist) * 0.1 * spdMult * dt;
+          d.vy += (dy / dist) * 0.1 * spdMult * dt;
+        } else {
+          d.vx *= 0.84;
+          d.vy *= 0.84;
+          const rate = currentAreaKey === 'sakura' ? 1.18 : 1.0;
+          d.atkCooldown -= dt * rate;
+
+          if (d.atkCooldown <= 0) {
+            d.biteAnim = 11;
+            SoundEngine.playMelee();
+            const crit = Math.random() < 0.22;
+            let raw = d.atk * w.atk * rand(0.84, 1.22) * (crit ? 1.5 : 1);
+            if (currentAreaKey === 'volcano' && d.eco === 'Ăn thịt') raw *= 1.15;
+            if (currentAreaKey === 'swamp' && d.eco === 'Dưới nước') raw *= 1.18;
+
+            const dmg = Math.max(1, Math.round(raw));
+            d.atkCooldown = rand(22, 35);
+            spawnParticles((d.x + target.x) / 2, (d.y + target.y) / 2, crit ? '#ffd36a' : '#ff4d4d', crit ? 9 : 5);
+            applyDamage(target, dmg, d, crit ? `💥 -${dmg}!` : `-${dmg}`, crit ? '#fde047' : '#ff8787');
+          }
+        }
+      }
+
+      d.vx += w.windX * 0.008 * dt;
+
+      const maxSpd = d.baseSpeed * spdMult;
+      const curSpd = Math.hypot(d.vx, d.vy);
+      if (curSpd > maxSpd) {
+        d.vx = (d.vx / curSpd) * maxSpd;
+        d.vy = (d.vy / curSpd) * maxSpd;
+      }
+
+      d.animPhase += (curSpd * 0.16 + 0.08) * dt;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+
+      if (d.x < 30) { d.x = 30; d.vx *= -0.8; }
+      if (d.x > W - 30) { d.x = W - 30; d.vx *= -0.8; }
+      if (d.y < minY) { d.y = minY; d.vy *= -0.8; }
+      if (d.y > H - 24) { d.y = H - 24; d.vy *= -0.8; }
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const ft = floatingTexts[i];
+      ft.y -= 0.72 * dt;
+      ft.life -= dt;
+      if (ft.life <= 0) floatingTexts.splice(i, 1);
+    }
+
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const sw = shockwaves[i];
+      sw.r += 2.7 * dt;
+      sw.alpha = 1 - sw.r / sw.maxR;
+      if (sw.r >= sw.maxR) shockwaves.splice(i, 1);
+    }
+
+    for (let i = beamEffects.length - 1; i >= 0; i--) {
+      beamEffects[i].life -= dt;
+      if (beamEffects[i].life <= 0) beamEffects.splice(i, 1);
+    }
+  }
+
+  function spawnParticles(x, y, color, count = 8) {
+    for (let i = 0; i < count; i++) {
+      const a = rand(0, Math.PI * 2);
+      const s = rand(1, 3.9);
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s,
+        size: rand(2.5, 5),
+        color,
+        life: rand(14, 28)
+      });
+    }
+  }
+
+  // =========================================================================
+  // 9. VẼ 2D PIXEL TOÀN CẢNH CHI TIẾT & 12 LOÀI KHỦNG LONG ĐẶC TRƯNG
+  // =========================================================================
+  function draw2D() {
+    const sb = currentSubBiome;
+    const hy = Math.max(85, Math.floor(H * 0.25));
+    const t = frame * 0.04;
+
+    ctx.save();
+    if (screenShake > 0) {
+      ctx.translate(rand(-5, 5), rand(-5, 5));
+    }
+
+    // 1. Bầu trời & Mặt trời / Mặt trăng / Cực quang
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, hy);
+    skyGrad.addColorStop(0, sb.skyTop);
+    skyGrad.addColorStop(1, sb.skyBot);
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, W, hy);
+
+    draw2DHorizonDetails(hy, t);
+
+    // 2. Địa hình mặt đất / đại dương nhiều lớp
+    if (sb.waterMode === 'island_ocean') {
+      ctx.fillStyle = sb.waterCol;
+      ctx.fillRect(0, hy, W, H - hy);
+
+      // Rạn san hô / băng chìm dưới nước
+      ctx.fillStyle = currentAreaKey === 'nature' ? 'rgba(244, 114, 182, 0.28)' : 'rgba(255,255,255,0.12)';
+      for (let i = 0; i < 10; i++) {
+        const cx = ((i * 137) % (W - 60)) + 30;
+        const cy = hy + 30 + ((i * 73) % (H - hy - 50));
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 18, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Sóng biển chuyển động
+      ctx.fillStyle = 'rgba(255,255,255,0.26)';
+      for (let wy = hy + 12; wy < H; wy += 22) {
+        for (let wx = 10; wx < W; wx += 58) {
+          const waveShift = Math.sin(t + wy * 0.05 + wx * 0.02) * 11;
+          ctx.fillRect(wx + waveShift, wy, 24, 3);
+        }
+      }
+
+      // Các hòn đảo phụ ngoài khơi
+      ctx.fillStyle = sb.landTop;
+      ctx.beginPath();
+      ctx.ellipse(W * 0.13, hy + 24, 64, 14, 0, 0, Math.PI * 2);
+      ctx.ellipse(W * 0.87, hy + 28, 70, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = sb.landMid;
+      ctx.beginPath();
+      ctx.ellipse(W * 0.13, hy + 22, 48, 9, 0, 0, Math.PI * 2);
+      ctx.ellipse(W * 0.87, hy + 26, 52, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Đảo trung tâm chiến trường
+      const cx = W * 0.5;
+      const cy = hy + (H - hy) * 0.54;
+      const rx = W * 0.39;
+      const ry = (H - hy) * 0.42;
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.58)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx + 8 + Math.sin(t * 1.5) * 4, ry + 5 + Math.sin(t * 1.5) * 2, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = sb.landTop;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = sb.landMid;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 2, rx * 0.88, ry * 0.84, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      const gGrad = ctx.createLinearGradient(0, hy, 0, H);
+      gGrad.addColorStop(0, sb.landTop);
+      gGrad.addColorStop(0.45, sb.landMid);
+      gGrad.addColorStop(1, sb.landBot);
+      ctx.fillStyle = gGrad;
+      ctx.fillRect(0, hy, W, H - hy);
+
+      // Vân địa chất / thảm cỏ pixel
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      for (let gx = 20; gx < W; gx += 46) {
+        for (let gy = hy + 18; gy < H; gy += 36) {
+          ctx.fillRect(gx + ((gy % 3) * 8), gy, 16, 4);
+        }
+      }
+
+      draw2DWaterFeatures(hy, t);
+    }
+
+    // 3. Kiến trúc, đá, cây cối nghiêng theo gió
+    draw2DPropsAndFlora(hy, t);
+
+    // 4. Vòng nước mưa bắn trên mặt đất
+    for (let sp of rainSplashes) {
+      ctx.strokeStyle = `rgba(224, 242, 254, ${Math.max(0, sp.alpha)})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(sp.x, sp.y, sp.r * 1.6, sp.r * 0.65, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 5. Lốc xoáy
+    if (tornadoObj.active) {
+      draw2DTornado();
+    }
+
+    // 6. Sóng xung kích & Tia kỹ năng
+    for (let sw of shockwaves) {
+      ctx.save();
+      ctx.strokeStyle = sw.color;
+      ctx.globalAlpha = Math.max(0, sw.alpha);
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (let bm of beamEffects) {
+      ctx.save();
+      ctx.strokeStyle = bm.color;
+      ctx.shadowColor = bm.color;
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(bm.x1, bm.y1);
+      ctx.lineTo(bm.x2, bm.y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 7. Khủng long 12 loài sắc nét
+    const sorted = dinos
+      .filter((d) => d.alive)
+      .sort((a, b) => (a.eco === 'Bay' ? 1 : 0) - (b.eco === 'Bay' ? 1 : 0) || a.y - b.y);
+    for (let d of sorted) {
+      drawPixelDino2D(d);
+    }
+
+    // 8. Hạt va chạm & Thiên thạch núi lửa có bóng báo trước
+    for (let p of particles) {
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
+    }
+
+    for (let m of volcanoMeteors) {
+      // Vòng bóng báo trước điểm rơi trên mặt đất
+      ctx.fillStyle = `rgba(239, 68, 68, ${0.22 + m.progress * 0.35})`;
+      ctx.beginPath();
+      ctx.ellipse(m.tx, m.ty, 24 * (1.2 - m.progress * 0.4), 10 * (1.2 - m.progress * 0.4), 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const cx = m.x + (m.tx - m.x) * m.progress;
+      const cy = m.y + (m.ty - m.y) * m.progress;
+      ctx.fillStyle = '#ff5722';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 9. Thời tiết đa tầng
+    draw2DWeatherLayer();
+
+    // 10. Tia sét giáng xuống
+    for (let bolt of lightningBolts) {
+      ctx.save();
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 16;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      bolt.pts.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 11. Chữ kỹ năng & sát thương
+    ctx.font = 'bold 12px Segoe UI, Arial';
+    ctx.textAlign = 'center';
+    for (let ft of floatingTexts) {
+      ctx.fillStyle = 'rgba(0,0,0,0.75)';
+      ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+    }
+    ctx.textAlign = 'left';
+
+    if (lightningFlash > 0) {
+      ctx.fillStyle = `rgba(224, 242, 254, ${Math.min(0.45, lightningFlash * 0.05)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    ctx.restore();
+  }
+
+  function draw2DHorizonDetails(hy, t) {
+    if (currentAreaKey === 'arctic') {
+      const aur = ctx.createLinearGradient(0, 6, W, hy - 8);
+      aur.addColorStop(0, 'rgba(52, 211, 153, 0.45)');
+      aur.addColorStop(0.5, 'rgba(56, 189, 248, 0.48)');
+      aur.addColorStop(1, 'rgba(168, 85, 247, 0.45)');
+      ctx.fillStyle = aur;
+      ctx.beginPath();
+      ctx.moveTo(0, hy - 16);
+      ctx.quadraticCurveTo(W * 0.28, 8 + Math.sin(t) * 6, W * 0.58, hy - 20);
+      ctx.quadraticCurveTo(W * 0.85, 8 - Math.cos(t) * 6, W, hy - 12);
+      ctx.lineTo(W, hy);
+      ctx.lineTo(0, hy);
+      ctx.fill();
+    } else if (currentAreaKey === 'desert' || currentAreaKey === 'sakura') {
+      ctx.fillStyle = currentAreaKey === 'desert' ? 'rgba(254, 240, 138, 0.78)' : 'rgba(251, 207, 232, 0.72)';
+      ctx.beginPath();
+      ctx.arc(W * 0.82, hy * 0.42, 22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Dãy núi xa 2 lớp tạo chiều sâu
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+    for (let x = -40; x < W + 160; x += 145) {
+      ctx.beginPath();
+      ctx.moveTo(x, hy);
+      ctx.lineTo(x + 72, hy - 56);
+      ctx.lineTo(x + 145, hy);
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
+    for (let x = 25; x < W + 160; x += 175) {
+      ctx.beginPath();
+      ctx.moveTo(x, hy);
+      ctx.lineTo(x + 88, hy - 38);
+      ctx.lineTo(x + 175, hy);
+      ctx.fill();
+    }
+  }
+
+  function draw2DWaterFeatures(hy, t) {
+    const mode = currentSubBiome.waterMode;
+    if (mode === 'waterfall_lagoon') {
+      const wx = W * 0.76;
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(wx - 20, hy - 50, 40, 56);
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.fillRect(wx - 9, hy - 50 + ((frame * 2.2) % 16), 6, 36);
+      ctx.fillRect(wx + 5, hy - 44 + ((frame * 2.5) % 14), 5, 32);
+
+      ctx.fillStyle = 'rgba(14, 165, 233, 0.58)';
+      ctx.beginPath();
+      ctx.ellipse(wx, hy + 42, 96, 26, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (mode === 'river_stream' || mode === 'lava_river') {
+      ctx.strokeStyle = currentSubBiome.waterCol;
+      ctx.lineWidth = 24;
+      ctx.beginPath();
+      ctx.moveTo(W * 0.65, hy);
+      ctx.bezierCurveTo(W * 0.54, hy + 60, W * 0.78, hy + 135, W * 0.62, H);
+      ctx.stroke();
+
+      if (mode === 'lava_river') {
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
+    } else if (mode === 'sakura_pond' || mode === 'oasis_pool' || mode === 'swamp_marsh') {
+      ctx.fillStyle = currentSubBiome.waterCol;
+      ctx.globalAlpha = 0.56;
+      ctx.beginPath();
+      ctx.ellipse(W * 0.52, hy + (H - hy) * 0.52, W * 0.25, (H - hy) * 0.2, 0.05, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      if (mode === 'sakura_pond') {
+        // Cầu gỗ cong bắc qua hồ
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(W * 0.52, hy + (H - hy) * 0.54, 48, Math.PI * 1.12, Math.PI * 1.88);
+        ctx.stroke();
+      }
+    } else if (mode === 'frozen_lake') {
+      ctx.strokeStyle = 'rgba(255,255,255,0.68)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(W * 0.2, hy + 34);
+      ctx.lineTo(W * 0.42, hy + 72);
+      ctx.lineTo(W * 0.62, hy + 50);
+      ctx.stroke();
+    }
+  }
+
+  function draw2DPropsAndFlora(hy, t) {
+    const tt = currentSubBiome.treeType;
+    const windLean = getActiveWeather().windX * 1.6 + Math.sin(t * 1.5) * 4;
+
+    if (currentAreaKey === 'sakura') {
+      // Cổng đền Torii đỏ son & đèn lồng đá phát sáng
+      const tx = W * 0.22;
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(tx - 30, hy - 56, 7, 56);
+      ctx.fillRect(tx + 23, hy - 56, 7, 56);
+      ctx.fillRect(tx - 40, hy - 58, 80, 8);
+      ctx.fillRect(tx - 33, hy - 42, 66, 5);
+
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(tx - 48, hy - 14, 6, 6);
+      ctx.fillRect(tx + 42, hy - 14, 6, 6);
+    } else if (currentSubBiome.id === 'pyramid_sphinx_oasis') {
+      // Kim tự tháp + Tượng Nhân Sư
+      const px = W * 0.27;
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath();
+      ctx.moveTo(px - 74, hy);
+      ctx.lineTo(px, hy - 68);
+      ctx.lineTo(px + 74, hy);
+      ctx.fill();
+
+      ctx.fillStyle = '#b45309';
+      ctx.fillRect(px + 86, hy - 22, 34, 22);
+      ctx.fillRect(px + 108, hy - 34, 14, 16);
+    } else if (currentAreaKey === 'volcano') {
+      const vx = W * 0.5;
+      ctx.fillStyle = '#1c0a08';
+      ctx.beginPath();
+      ctx.moveTo(vx - 165, hy);
+      ctx.lineTo(vx - 46, hy - 72);
+      ctx.lineTo(vx + 46, hy - 72);
+      ctx.lineTo(vx + 165, hy);
+      ctx.fill();
+      ctx.fillStyle = '#ff5722';
+      ctx.beginPath();
+      ctx.ellipse(vx, hy - 70, 46, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const spots = [W * 0.09, W * 0.36, W * 0.64, W * 0.9];
+    spots.forEach((sx, i) => {
+      const sOff = windLean * (i % 2 === 0 ? 1 : 0.75);
+      if (tt === 'palm') {
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(sx - 3, hy - 34, 6, 36);
+        ctx.fillStyle = '#16a34a';
+        ctx.beginPath();
+        ctx.ellipse(sx + sOff, hy - 36, 23, 6, 0.22, 0, Math.PI * 2);
+        ctx.ellipse(sx + sOff, hy - 36, 23, 6, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (tt === 'sakura') {
+        ctx.fillStyle = '#4a2c2a';
+        ctx.fillRect(sx - 4, hy - 30, 8, 32);
+        ctx.fillStyle = '#f472b6';
+        ctx.beginPath();
+        ctx.arc(sx + sOff, hy - 38, 22, 0, Math.PI * 2);
+        ctx.arc(sx - 15 + sOff, hy - 32, 15, 0, Math.PI * 2);
+        ctx.arc(sx + 15 + sOff, hy - 32, 15, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (tt === 'ice') {
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath();
+        ctx.moveTo(sx - 28, hy);
+        ctx.lineTo(sx, hy - 48);
+        ctx.lineTo(sx + 28, hy);
+        ctx.fill();
+      } else if (tt === 'cactus') {
+        ctx.fillStyle = '#15803d';
+        ctx.fillRect(sx - 4, hy - 28, 8, 30);
+        ctx.fillRect(sx - 12, hy - 20, 8, 5);
+        ctx.fillRect(sx + 4, hy - 24, 8, 5);
+      } else if (tt === 'swamp') {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(sx - 7, hy - 48, 14, 50);
+        ctx.fillStyle = '#2dd4bf';
+        ctx.beginPath();
+        ctx.arc(sx + sOff, hy - 46, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(sx - 4, hy - 32, 8, 34);
+        ctx.fillStyle = tt === 'pine' ? '#166534' : '#15803d';
+        ctx.beginPath();
+        ctx.arc(sx + sOff, hy - 38, 23, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+  }
+
+  function draw2DTornado() {
+    ctx.save();
+    ctx.translate(tornadoObj.x, tornadoObj.y);
+    const col = currentAreaKey === 'desert' ? 'rgba(245, 158, 11, 0.62)' :
+                currentAreaKey === 'sakura' ? 'rgba(244, 114, 182, 0.62)' :
+                currentAreaKey === 'arctic' ? 'rgba(186, 230, 253, 0.65)' :
+                'rgba(203, 213, 225, 0.62)';
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 8; i++) {
+      const yOff = -i * 11;
+      const rx = 11 + i * 6.5;
+      const sway = Math.sin(tornadoObj.phase + i * 0.6) * 7.5;
+      ctx.beginPath();
+      ctx.ellipse(sway, yOff, rx, 5.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawPixelDino2D(d) {
+    ctx.save();
+    ctx.translate(d.x, d.y);
+
+    // Vòng đội nhóm
+    ctx.strokeStyle = d.teamColor;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 14, 19, 6.5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Bóng đổ
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath();
+    ctx.ellipse(0, 14, 16, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (d.eco === 'Dưới nước') {
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.72)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(0, 12, 23 + Math.sin(d.animPhase) * 3, 8, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    if (d.shieldTimer > 0) {
+      ctx.strokeStyle = '#a3e635';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, -4 - d.altitude * 0.4, 25, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    const dir = Math.cos(d.angle) < 0 ? -1 : 1;
+    const altY = d.eco === 'Bay' ? -15 - Math.sin(d.animPhase) * 4.5 : 0;
+
+    ctx.save();
+    ctx.translate(0, altY);
+    ctx.scale(dir, 1);
+
+    const mainCol = d.hitFlash > 0 ? '#ffffff' : d.color;
+    const bellyCol = d.hitFlash > 0 ? '#ffffff' : d.belly;
+    const biteOff = d.biteAnim > 0 ? 4.5 : 0;
+    const legSwing = Math.sin(d.animPhase) * 4.5;
+
+    if (d.eco === 'Bay') {
+      const wingFlap = Math.sin(d.animPhase * 1.6) * 13;
+      ctx.fillStyle = mainCol;
+      ctx.fillRect(-10, -4, 22, 8);
+      ctx.fillStyle = bellyCol;
+      ctx.beginPath();
+      ctx.moveTo(-2, -3);
+      ctx.lineTo(-14, -17 + wingFlap);
+      ctx.lineTo(9, -3);
+      ctx.fill();
+      ctx.fillStyle = mainCol;
+      ctx.fillRect(10, -7, 16 + biteOff, 4);
+      ctx.fillRect(4, -13, 8, 6);
+    } else if (d.eco === 'Dưới nước') {
+      ctx.fillStyle = mainCol;
+      ctx.fillRect(-17, -5, 31, 10);
+      ctx.fillStyle = bellyCol;
+      ctx.fillRect(-12, 1, 22, 4);
+      ctx.fillStyle = mainCol;
+      ctx.fillRect(-6, 5 + legSwing * 0.5, 7, 7);
+      ctx.fillRect(6, 5 - legSwing * 0.5, 7, 7);
+      const neckL = d.species === 'Plesiosaurus' ? 15 : 6;
+      ctx.fillRect(12, -4 - neckL * 0.5, 8 + neckL * 0.4, 7);
+      ctx.fillRect(18 + neckL * 0.4 + biteOff, -5 - neckL * 0.5, 11, 6);
+    } else {
+      ctx.fillStyle = mainCol;
+      ctx.fillRect(-27, -6 + Math.sin(d.animPhase * 0.7) * 2.5, 17, 6);
+      ctx.fillRect(-12, -6, 24, 13);
+      ctx.fillStyle = bellyCol;
+      ctx.fillRect(-9, 2, 18, 5);
+
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-8 - legSwing, 6, 5, 8);
+      ctx.fillRect(5 + legSwing, 6, 5, 8);
+
+      const neckH = d.species === 'Brachiosaurus' ? 19 : 10;
+      ctx.fillStyle = mainCol;
+      ctx.fillRect(8, -neckH, 8, neckH);
+      ctx.fillRect(11 + biteOff, -neckH - 3, 14, 8);
+
+      // Răng nanh cho loài Ăn thịt khi cắn
+      if (d.eco === 'Ăn thịt' && d.biteAnim > 0) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(19 + biteOff, -neckH + 4, 2, 3);
+        ctx.fillRect(23 + biteOff, -neckH + 4, 2, 3);
+      }
+
+      ctx.fillStyle = '#fef08a';
+      if (d.species === 'Spinosaurus') {
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(-9, -15, 18, 9);
+      } else if (d.species === 'Triceratops') {
+        ctx.fillRect(24 + biteOff, -neckH - 5, 7, 2);
+        ctx.fillRect(22 + biteOff, -neckH - 8, 5, 2);
+      } else if (d.species === 'Stegosaurus') {
+        ctx.fillRect(-9, -12, 4, 6);
+        ctx.fillRect(-2, -13, 4, 7);
+        ctx.fillRect(5, -12, 4, 6);
+      } else if (d.species === 'Ankylosaurus') {
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(-32, -8, 6, 6);
+      }
+    }
+
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(17 + biteOff, d.eco === 'Bay' ? -6 : -11, 3, 3);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(18 + biteOff, d.eco === 'Bay' ? -6 : -11, 2, 2);
+
+    ctx.restore();
+
+    const barY = altY - (d.species === 'Brachiosaurus' ? 33 : 24);
+    ctx.fillStyle = 'rgba(15,23,42,0.86)';
+    ctx.fillRect(-17, barY, 34, 4.5);
+    ctx.fillStyle = d.hp / d.maxHp > 0.45 ? '#4ade80' : '#f87171';
+    ctx.fillRect(-16, barY + 1, 32 * Math.max(0, d.hp / d.maxHp), 2.5);
+
+    ctx.font = 'bold 10.5px Segoe UI, Arial';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(0,0,0,0.78)';
+    ctx.fillText(d.name, 1, barY - 3);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText(d.name, 0, barY - 4);
+    ctx.restore();
+  }
+
+  function draw2DWeatherLayer() {
+    const w = getActiveWeather();
+    const count = Math.min(weatherDrops.length, w.rain);
+
+    for (let i = 0; i < count; i++) {
+      const p = weatherDrops[i];
+      if (currentAreaKey === 'sakura') {
+        ctx.fillStyle = '#f9a8d4';
+        ctx.fillRect(p.x, p.y, p.size + 1.2, p.size);
+      } else if (currentAreaKey === 'arctic') {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      } else if (currentAreaKey === 'volcano') {
+        ctx.fillStyle = i % 2 === 0 ? '#fb923c' : '#ef4444';
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      } else if (currentAreaKey === 'desert') {
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.52)';
+        ctx.fillRect(p.x, p.y, p.len * 1.45, 2);
+      } else {
+        ctx.strokeStyle = currentAreaKey === 'swamp' ? 'rgba(125, 211, 252, 0.68)' : 'rgba(186, 230, 253, 0.64)';
+        ctx.lineWidth = w.rain > 130 ? 1.8 : 1.1;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x + w.windX * 2.6, p.y + p.len);
+        ctx.stroke();
+      }
+    }
+  }
+
+  // =========================================================================
+  // 10. ĐỒ HỌA 3D THREE.JS CHÂN THỰC (MÔ HÌNH KHỚP NỐI, CÂY LÁ ĐUNG ĐƯA, XOAY 360°)
+  // =========================================================================
+  let scene3D, camera3D, renderer3D, terrainMesh3D, waterPlane3D, envGroup3D, weatherPts3D, tornado3DMesh;
+  let swayingFoliage = [];
+  let dino3DMap = new Map();
+  let camYaw = 0.55, camPitch = 0.5, camDist = 68;
+  let isDragging3D = false, lastPointer = { x: 0, y: 0 };
+
+  function init3D() {
+    if (typeof THREE === 'undefined') return;
+    const container = $('viewport3d');
+
+    scene3D = new THREE.Scene();
+    scene3D.background = new THREE.Color(0x7dd3fc);
+    scene3D.fog = new THREE.FogExp2(0xbae6fd, 0.0068);
+
+    camera3D = new THREE.PerspectiveCamera(48, W / H, 0.1, 420);
+
+    renderer3D = new THREE.WebGLRenderer({ antialias: true });
+    renderer3D.setSize(W, H, false);
+    renderer3D.shadowMap.enabled = true;
+    renderer3D.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.innerHTML = '';
+    container.appendChild(renderer3D.domElement);
+
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x263529, 0.92);
+    scene3D.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff6db, 1.25);
+    sunLight.position.set(42, 68, 36);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 1024;
+    sunLight.shadow.mapSize.height = 1024;
+    sunLight.shadow.camera.left = -60;
+    sunLight.shadow.camera.right = 60;
+    sunLight.shadow.camera.top = 60;
+    sunLight.shadow.camera.bottom = -60;
+    scene3D.add(sunLight);
+
+    waterPlane3D = new THREE.Mesh(
+      new THREE.PlaneGeometry(360, 360),
+      new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.22, metalness: 0.16 })
+    );
+    waterPlane3D.rotation.x = -Math.PI / 2;
+    waterPlane3D.position.y = -0.35;
+    waterPlane3D.receiveShadow = true;
+    scene3D.add(waterPlane3D);
+
+    terrainMesh3D = new THREE.Mesh(
+      new THREE.CylinderGeometry(52, 56, 2.2, 48, 1),
+      new THREE.MeshStandardMaterial({ color: 0x388e4c, roughness: 0.85 })
+    );
+    terrainMesh3D.position.y = -0.8;
+    terrainMesh3D.receiveShadow = true;
+    scene3D.add(terrainMesh3D);
+
+    envGroup3D = new THREE.Group();
+    scene3D.add(envGroup3D);
+
+    tornado3DMesh = new THREE.Mesh(
+      new THREE.ConeGeometry(4.8, 17, 16, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xe2e8f0, wireframe: true, transparent: true, opacity: 0.58 })
+    );
+    tornado3DMesh.rotation.x = Math.PI;
+    tornado3DMesh.position.y = 8.5;
+    tornado3DMesh.visible = false;
+    scene3D.add(tornado3DMesh);
+
+    const pGeo = new THREE.BufferGeometry();
+    const pArr = new Float32Array(700 * 3);
+    for (let i = 0; i < 700; i++) {
+      pArr[i * 3] = rand(-55, 55);
+      pArr[i * 3 + 1] = rand(0, 34);
+      pArr[i * 3 + 2] = rand(-55, 55);
+    }
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pArr, 3));
+    weatherPts3D = new THREE.Points(
+      pGeo,
+      new THREE.PointsMaterial({ color: 0xffffff, size: 0.65, transparent: true, opacity: 0.85 })
+    );
+    scene3D.add(weatherPts3D);
+
+    const applyOrbitDelta = (rawDx, rawDy, sens) => {
+      const dx = isPortrait() ? rawDy : rawDx;
+      const dy = isPortrait() ? -rawDx : rawDy;
+      camYaw -= dx * sens;
+      camPitch = Math.max(0.16, Math.min(1.42, camPitch + dy * sens * 0.85));
+      if (!running && viewMode === '3d') render3D();
+    };
+
+    const dom = renderer3D.domElement;
+    dom.addEventListener('mousedown', (e) => {
+      isDragging3D = true;
+      lastPointer = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener('mouseup', () => { isDragging3D = false; });
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging3D) return;
+      applyOrbitDelta(e.clientX - lastPointer.x, e.clientY - lastPointer.y, 0.008);
+      lastPointer = { x: e.clientX, y: e.clientY };
+    });
+    dom.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      camDist = Math.max(24, Math.min(130, camDist + e.deltaY * 0.045));
+      if (!running && viewMode === '3d') render3D();
+    }, { passive: false });
+
+    dom.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        isDragging3D = true;
+        lastPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }
+    }, { passive: true });
+    dom.addEventListener('touchmove', (e) => {
+      if (!isDragging3D || e.touches.length !== 1) return;
+      applyOrbitDelta(e.touches[0].clientX - lastPointer.x, e.touches[0].clientY - lastPointer.y, 0.01);
+      lastPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }, { passive: true });
+    dom.addEventListener('touchend', () => { isDragging3D = false; });
+
+    rebuild3DEnvironment();
+  }
+
+  function rebuild3DEnvironment() {
+    if (!scene3D) return;
+    const sb = currentSubBiome;
+
+    scene3D.background = new THREE.Color(sb.sky3d);
+    scene3D.fog.color = new THREE.Color(sb.fog3d);
+    terrainMesh3D.material.color.setHex(sb.ground3d);
+    waterPlane3D.material.color.setHex(sb.water3d);
+
+    const dropCol = {
+      nature: 0xbae6fd,
+      sakura: 0xf9a8d4,
+      arctic: 0xffffff,
+      volcano: 0xfb923c,
+      desert: 0xfde047,
+      swamp: 0x7dd3fc
+    };
+    weatherPts3D.material.color.setHex(dropCol[currentAreaKey] || 0xffffff);
+
+    while (envGroup3D.children.length > 0) {
+      envGroup3D.remove(envGroup3D.children[0]);
+    }
+    swayingFoliage = [];
+
+    const shoreRing = new THREE.Mesh(
+      new THREE.RingGeometry(46, 52.5, 48),
+      new THREE.MeshStandardMaterial({ color: sb.sand3d, roughness: 0.9, side: THREE.DoubleSide })
+    );
+    shoreRing.rotation.x = -Math.PI / 2;
+    shoreRing.position.y = 0.32;
+    envGroup3D.add(shoreRing);
+
+    if (sb.waterMode === 'island_ocean') {
+      [[-74, -38, 15], [78, -32, 16], [-68, 48, 13], [74, 48, 15]].forEach(([ix, iz, ir]) => {
+        const isle = new THREE.Mesh(
+          new THREE.CylinderGeometry(ir * 0.85, ir, 2.6, 20),
+          new THREE.MeshStandardMaterial({ color: sb.ground3d, roughness: 0.85 })
+        );
+        isle.position.set(ix, 0.2, iz);
+        envGroup3D.add(isle);
+      });
+    }
+
+    if (currentAreaKey === 'sakura') {
+      const toriiMat = new THREE.MeshStandardMaterial({ color: 0xdc2626 });
+      const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.55, 8, 12), toriiMat);
+      p1.position.set(-20, 4.2, -18);
+      const p2 = p1.clone();
+      p2.position.set(-12, 4.2, -18);
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(12, 0.8, 1.2), toriiMat);
+      beam.position.set(-16, 8.1, -18);
+      envGroup3D.add(p1, p2, beam);
+    } else if (sb.id === 'pyramid_sphinx_oasis') {
+      const pyrMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.75 });
+      const pyr1 = new THREE.Mesh(new THREE.ConeGeometry(12, 14, 4), pyrMat);
+      pyr1.position.set(-22, 7.2, -18);
+      pyr1.rotation.y = Math.PI / 4;
+      const pyr2 = new THREE.Mesh(new THREE.ConeGeometry(7.5, 9, 4), pyrMat);
+      pyr2.position.set(-8, 4.7, -21);
+      pyr2.rotation.y = Math.PI / 4;
+      const sphinx = new THREE.Mesh(new THREE.BoxGeometry(6, 3.2, 2.8), pyrMat);
+      sphinx.position.set(4, 1.8, -20);
+      envGroup3D.add(pyr1, pyr2, sphinx);
+    } else if (currentAreaKey === 'volcano') {
+      const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(14, 15, 18, 1, true),
+        new THREE.MeshStandardMaterial({ color: 0x261210, side: THREE.DoubleSide })
+      );
+      cone.position.set(0, 7.5, -26);
+      const magma = new THREE.Mesh(
+        new THREE.CylinderGeometry(4.4, 4.4, 13, 16),
+        new THREE.MeshBasicMaterial({ color: 0xff5722 })
+      );
+      magma.position.set(0, 6.5, -26);
+      envGroup3D.add(cone, magma);
+    }
+
+    const tt = sb.treeType;
+    for (let i = 0; i < 20; i++) {
+      const ang = (i / 20) * Math.PI * 2 + 0.2;
+      const rad = 36 + (i % 3) * 4.5;
+      const tx = Math.cos(ang) * rad;
+      const tz = Math.sin(ang) * rad;
+
+      if (tt === 'ice') {
+        const berg = new THREE.Mesh(
+          new THREE.ConeGeometry(2.6, rand(4.5, 8.5), 5),
+          new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.25 })
+        );
+        berg.position.set(tx, 3.2, tz);
+        berg.castShadow = true;
+        envGroup3D.add(berg);
+      } else if (tt === 'volcanic_rock') {
+        const rock = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(rand(1.8, 3.4)),
+          new THREE.MeshStandardMaterial({ color: 0x291512, roughness: 0.9 })
+        );
+        rock.position.set(tx, 1.4, tz);
+        rock.castShadow = true;
+        envGroup3D.add(rock);
+      } else if (tt === 'cactus') {
+        const cac = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.45, 0.55, 3.6, 8),
+          new THREE.MeshStandardMaterial({ color: 0x15803d })
+        );
+        cac.position.set(tx, 2.0, tz);
+        cac.castShadow = true;
+        envGroup3D.add(cac);
+      } else {
+        const trunk = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.38, 0.65, 4.2, 8),
+          new THREE.MeshStandardMaterial({ color: tt === 'swamp' ? 0x111827 : 0x5c3a21 })
+        );
+        trunk.position.set(tx, 2.3, tz);
+        trunk.castShadow = true;
+
+        const canopyColor = tt === 'sakura' ? 0xf472b6 : tt === 'swamp' ? 0x0d9488 : 0x2e7d32;
+        const canopy = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(2.7),
+          new THREE.MeshStandardMaterial({ color: canopyColor, roughness: 0.7 })
+        );
+        canopy.position.set(tx, 5.2, tz);
+        canopy.castShadow = true;
+
+        envGroup3D.add(trunk, canopy);
+        swayingFoliage.push({ mesh: canopy, baseX: tx, baseZ: tz, phase: i * 0.7 });
+      }
+    }
+  }
+
+  function createDino3DModel(d) {
+    const group = new THREE.Group();
+    const matMain = new THREE.MeshStandardMaterial({ color: new THREE.Color(d.color), roughness: 0.48 });
+    const matBelly = new THREE.MeshStandardMaterial({ color: new THREE.Color(d.belly), roughness: 0.65 });
+    const matDark = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+    const matAccent = new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.4 });
+
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(1.5, 1.95, 24),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(d.teamColor), side: THREE.DoubleSide })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.36;
+
+    const bodyGroup = new THREE.Group();
+    bodyGroup.position.y = d.eco === 'Bay' ? 4.4 : 0.35;
+
+    let wingL = null, wingR = null, jawMesh = null;
+
+    if (d.eco === 'Bay') {
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.9, 1.0), matMain);
+      torso.position.y = 1.2;
+      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.1, 5), matMain);
+      beak.rotation.z = -Math.PI / 2;
+      beak.position.set(2.05, 1.3, 0);
+      const crest = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.6, 0.16), matAccent);
+      crest.position.set(0.7, 1.85, 0);
+
+      wingL = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.14, 3.8), matBelly);
+      wingL.position.set(0, 1.35, 2.1);
+      wingR = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.14, 3.8), matBelly);
+      wingR.position.set(0, 1.35, -2.1);
+      bodyGroup.add(torso, beak, crest, wingL, wingR);
+    } else if (d.eco === 'Dưới nước') {
+      const hull = new THREE.Mesh(new THREE.BoxGeometry(3.5, 1.1, 1.35), matMain);
+      hull.position.y = 0.9;
+      const finL = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.18, 1.5), matBelly);
+      finL.position.set(0.4, 0.7, 1.25);
+      const finR = finL.clone();
+      finR.position.set(0.4, 0.7, -1.25);
+      const snout = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.75, 0.9), matMain);
+      snout.position.set(2.35, 1.0, 0);
+      bodyGroup.add(hull, finL, finR, snout);
+    } else {
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.5, 1.4), matMain);
+      torso.position.y = 1.65;
+      torso.castShadow = true;
+
+      const belly = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.4, 1.25), matBelly);
+      belly.position.set(0.1, 0.95, 0);
+
+      const neckH = d.species === 'Brachiosaurus' ? 2.5 : 1.0;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.85, 1.05), matMain);
+      head.position.set(1.65, 2.25 + neckH * 0.5, 0);
+      head.castShadow = true;
+
+      jawMesh = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.3, 0.9), matBelly);
+      jawMesh.position.set(1.65, 1.75 + neckH * 0.5, 0);
+
+      const tail = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.65, 0.65), matMain);
+      tail.position.set(-2.15, 1.75, 0);
+
+      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.2, 0.45), matDark);
+      legL.position.set(0.45, 0.6, 0.48);
+      const legR = legL.clone();
+      legR.position.set(0.45, 0.6, -0.48);
+
+      bodyGroup.add(torso, belly, head, jawMesh, tail, legL, legR);
+
+      // Đặc điểm giải phẫu riêng trong 3D
+      if (d.species === 'Spinosaurus') {
+        const sail = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.2, 0.16), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+        sail.position.set(-0.1, 2.75, 0);
+        bodyGroup.add(sail);
+      } else if (d.species === 'Triceratops') {
+        const horn1 = new THREE.Mesh(new THREE.ConeGeometry(0.14, 1.2, 6), matAccent);
+        horn1.rotation.z = -Math.PI / 2;
+        horn1.position.set(2.6, 2.9, 0.32);
+        const horn2 = horn1.clone();
+        horn2.position.set(2.6, 2.9, -0.32);
+        bodyGroup.add(horn1, horn2);
+      } else if (d.species === 'Stegosaurus') {
+        for (let p = -0.8; p <= 0.8; p += 0.8) {
+          const plate = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.75, 0.14), matAccent);
+          plate.position.set(p, 2.65, 0);
+          bodyGroup.add(plate);
+        }
+      } else if (d.species === 'Ankylosaurus') {
+        const club = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55), matAccent);
+        club.position.set(-3.3, 1.75, 0);
+        bodyGroup.add(club);
+      }
+    }
+
+    const hpBg = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.8, 0.34),
+      new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.DoubleSide })
+    );
+    hpBg.position.set(0, d.eco === 'Bay' ? 7.4 : 4.8, 0);
+
+    const hpFill = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.7, 0.25),
+      new THREE.MeshBasicMaterial({ color: 0x4ade80, side: THREE.DoubleSide })
+    );
+    hpFill.position.set(0, d.eco === 'Bay' ? 7.4 : 4.8, 0.02);
+
+    group.add(ring, bodyGroup, hpBg, hpFill);
+    group.userData = { bodyGroup, wingL, wingR, jawMesh, hpBg, hpFill };
+    return group;
+  }
+
+  function rebuild3DDinosaurs() {
+    if (!scene3D) return;
+    for (let m of dino3DMap.values()) scene3D.remove(m);
+    dino3DMap.clear();
+
+    for (let d of dinos) {
+      const m = createDino3DModel(d);
+      dino3DMap.set(d.id, m);
+      scene3D.add(m);
+    }
+  }
+
+  function render3D() {
+    if (!renderer3D || !scene3D || !camera3D) return;
+
+    camera3D.position.x = Math.sin(camYaw) * Math.cos(camPitch) * camDist;
+    camera3D.position.y = Math.sin(camPitch) * camDist;
+    camera3D.position.z = Math.cos(camYaw) * Math.cos(camPitch) * camDist;
+    camera3D.lookAt(0, 2.0, 0);
+
+    const windStrength = Math.abs(getActiveWeather().windX) * 0.14 + 0.15;
+    for (let item of swayingFoliage) {
+      item.mesh.position.x = item.baseX + Math.sin(frame * 0.05 + item.phase) * windStrength;
+      item.mesh.rotation.z = Math.cos(frame * 0.04 + item.phase) * 0.06;
+    }
+
+    for (let d of dinos) {
+      const m = dino3DMap.get(d.id);
+      if (!m) continue;
+      m.visible = d.alive;
+      if (!d.alive) continue;
+
+      m.position.x = (d.x / W - 0.5) * 86;
+      m.position.z = (d.y / H - 0.5) * 86;
+      m.rotation.y = -d.angle;
+
+      if (d.eco === 'Bay' && m.userData.wingL) {
+        const flap = Math.sin(d.animPhase * 1.6) * 0.45;
+        m.userData.wingL.rotation.x = flap;
+        m.userData.wingR.rotation.x = -flap;
+        m.userData.bodyGroup.position.y = 4.4 + Math.sin(d.animPhase) * 0.35;
+      } else if (d.eco === 'Dưới nước') {
+        m.userData.bodyGroup.rotation.y = Math.sin(d.animPhase * 1.3) * 0.15;
+      } else {
+        m.userData.bodyGroup.position.y = 0.35 + Math.abs(Math.sin(d.animPhase)) * 0.16;
+        if (m.userData.jawMesh) {
+          m.userData.jawMesh.rotation.z = d.biteAnim > 0 ? -0.35 : 0;
+        }
+      }
+
+      const ratio = Math.max(0.01, d.hp / d.maxHp);
+      m.userData.hpFill.scale.x = ratio;
+      m.userData.hpFill.material.color.setHex(ratio > 0.45 ? 0x4ade80 : 0xf87171);
+      m.userData.hpBg.lookAt(camera3D.position);
+      m.userData.hpFill.lookAt(camera3D.position);
+    }
+
+    tornado3DMesh.visible = tornadoObj.active;
+    if (tornadoObj.active) {
+      tornado3DMesh.position.x = (tornadoObj.x / W - 0.5) * 86;
+      tornado3DMesh.position.z = (tornadoObj.y / H - 0.5) * 86;
+      tornado3DMesh.rotation.y += 0.16;
+    }
+
+    const pos = weatherPts3D.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      let x = pos.getX(i);
+      let y = pos.getY(i);
+      if (currentAreaKey === 'volcano') {
+        y += 0.16;
+        if (y > 34) y = 0;
+      } else {
+        y -= currentAreaKey === 'swamp' ? 0.44 : 0.18;
+        if (currentAreaKey === 'desert') x += 0.34;
+        if (y < 0) y = 34;
+        if (x > 55) x = -55;
+      }
+      pos.setXYZ(i, x, y, pos.getZ(i));
+    }
+    pos.needsUpdate = true;
+
+    renderer3D.render(scene3D, camera3D);
+  }
+
+  // =========================================================================
+  // 11. VÒNG LẶP CHÍNH & SỰ KIỆN NÚT BẤM
+  // =========================================================================
+  function updateTopCounters() {
+    const alive = dinos.filter((d) => d.alive).length;
+    const dead = dinos.length - alive;
+    $('aliveDeadChip').textContent = `🟢 Sống: ${alive} | 🔴 Bại: ${dead}`;
+    const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const ss = String(Math.floor(seconds % 60)).padStart(2, '0');
+    $('timerChip').textContent = `⏱️ ${mm}:${ss}`;
+  }
+
+  function startMatch() {
+    SoundEngine.unlock();
+    if (running) return;
+    if (ended || dinos.length === 0) {
+      createDinosaurRoster();
+    }
+    running = true;
+    ended = false;
+    lastTime = performance.now();
+
+    $('matchStatusLabel').textContent = '⚔️ ĐANG GIAO CHIẾN';
+    $('kingHeading').textContent = 'Ai Là Vị Vua Khủng Long? 👑 — Đang quyết đấu...';
+    $('survivorGrid').innerHTML =
+      `<span style="font-size:10px; color:#fde047;">🔥 Các chiến binh đang tung kỹ năng tại ${currentSubBiome.name}...</span>`;
+
+    logEvent(`🔥 <b>CHIẾN TRANH BẮT ĐẦU</b> tại ${AREAS_DB[currentAreaKey].name} (${currentSubBiome.name})!`);
+    mainLoop(lastTime);
+  }
+
+  function stopMatch(isManual = false) {
+    if (!running && ended) return;
+    running = false;
+    ended = true;
+    cancelAnimationFrame(rafId);
+
+    if (!isManual) SoundEngine.playVictory();
+    $('matchStatusLabel').textContent = '■ KẾT THÚC';
+    updateTopCounters();
+    renderRosterTable();
+    draw2D();
+    if (viewMode === '3d') render3D();
+    populateSurvivorsBanner(isManual);
+    logEvent('■ Trận chiến đã kết thúc.');
+  }
+
+  function mainLoop(now) {
+    if (!running) return;
+    const dt = Math.min((now - lastTime) / 16.67, 2.2);
+    lastTime = now;
+    frame++;
+    if (frame % 60 === 0) seconds++;
+
+    stepWeather(dt);
+    stepCombat(dt);
+
+    if (viewMode === '2d') draw2D();
+    else render3D();
+
+    if (frame % 15 === 0) {
+      updateTopCounters();
+      renderRosterTable();
+    }
+
+    if (checkMatchEnded()) {
+      stopMatch(false);
+      return;
+    }
+
+    rafId = requestAnimationFrame(mainLoop);
+  }
+
+  $('btnToggleAudio').addEventListener('click', () => {
+    const enabled = SoundEngine.toggleMute();
+    const btn = $('btnToggleAudio');
+    btn.textContent = enabled ? '🔊 Âm thanh: BẬT' : '🔇 Âm thanh: TẮT';
+    btn.classList.toggle('muted', !enabled);
+  });
+
+  $('dinoNamesInput').addEventListener('input', refreshCountBadge);
+  $('btnApplyNames').addEventListener('click', () => {
+    SoundEngine.unlock();
+    createDinosaurRoster();
+  });
+
+  $('btnAdd5').addEventListener('click', () => {
+    const prefixes = ['Hỏa Long', 'Băng Đế', 'Lôi Thú', 'Bão Táp', 'Thiết Giáp', 'Cuồng Nộ', 'Thần Tốc', 'Hoàng Kim'];
+    const cur = getNamesFromInput();
+    for (let i = 0; i < 5; i++) cur.push(`${pick(prefixes)} #${cur.length + 1}`);
+    $('dinoNamesInput').value = cur.join('\n');
+    refreshCountBadge();
+    createDinosaurRoster();
+  });
+
+  $('btnSample20').addEventListener('click', () => {
+    const list = [];
+    for (let i = 1; i <= 20; i++) {
+      list.push(`${SPECIES_LIST[(i - 1) % SPECIES_LIST.length].name} #${i}`);
+    }
+    $('dinoNamesInput').value = list.join('\n');
+    refreshCountBadge();
+    createDinosaurRoster();
+  });
+
+  $('btnClearNames').addEventListener('click', () => {
+    $('dinoNamesInput').value = '';
+    refreshCountBadge();
+  });
+
+  document.querySelectorAll('.group-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.group-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      groupCount = parseInt(btn.dataset.groups, 10);
+      $('activeGroupText').textContent = btn.textContent;
+      createDinosaurRoster();
+    });
+  });
+
+  $('areaSelect').addEventListener('change', (e) => {
+    applyAreaFilter(e.target.value, false);
+    logEvent(`🌍 Chuyển khu vực sang <b>${AREAS_DB[e.target.value].name}</b> ➔ <b>${currentSubBiome.name}</b>.`);
+  });
+
+  $('btnRandomArea').addEventListener('click', () => {
+    applyAreaFilter(currentAreaKey, true);
+    logEvent(`🎲 Bộ lọc <b>${AREAS_DB[currentAreaKey].name}</b> đã tạo địa hình: <b>${currentSubBiome.name}</b>!`);
+  });
+
+  $('btnMode2D').addEventListener('click', () => {
+    viewMode = '2d';
+    $('btnMode2D').classList.add('active');
+    $('btnMode3D').classList.remove('active');
+    $('canvas2d').style.display = 'block';
+    $('viewport3d').style.display = 'none';
+    $('orbitHint').style.display = 'none';
+    draw2D();
+  });
+
+  $('btnMode3D').addEventListener('click', () => {
+    viewMode = '3d';
+    $('btnMode3D').classList.add('active');
+    $('btnMode2D').classList.remove('active');
+    $('canvas2d').style.display = 'none';
+    $('viewport3d').style.display = 'block';
+    $('orbitHint').style.display = 'block';
+    resizeViewport();
+    render3D();
+  });
+
+  $('btnStart').addEventListener('click', startMatch);
+  $('btnStop').addEventListener('click', () => stopMatch(true));
+  $('btnReset').addEventListener('click', () => {
+    SoundEngine.unlock();
+    createDinosaurRoster();
+  });
+
+  window.onload = () => {
+    resizeViewport();
+    init3D();
+    applyAreaFilter('nature', false);
+    refreshCountBadge();
+    createDinosaurRoster();
+  };
+})();
+</script>
+</body>
+</html>
